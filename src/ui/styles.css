@@ -34,3 +34,27 @@ li.news-card { display: flex; flex-direction: column; border: 1px solid #d8dbe3;
 .news-body { padding: 8px 12px 12px; }
 .news-body h3 { margin: 0 0 6px; font-size: 15px; }
 ul.why { padding-left: 18px; font-size: 13px; color: #55607a; margin: 6px 0; }
+
+.weekdays { display: flex; flex-wrap: wrap; }
+.news-controls { flex-wrap: wrap; }
+.news-body h3 a { overflow-wrap: anywhere; }
+li, p { overflow-wrap: anywhere; }
+
+@media (max-width: 768px) {
+  button, input[type=text], input[type=date] { min-height: 44px; font-size: 16px; padding: 0 12px; box-sizing: border-box; }
+  input[type=checkbox], input[type=radio] { width: 22px; height: 22px; margin: 0; }
+  .tile form label, label.check, .news-controls label { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 44px; margin-right: 12px; }
+  button.day { min-height: 44px; padding: 0; }
+  td { padding: 1px; }
+  .month-nav button { min-width: 44px; }
+  .news-body button { margin-top: 4px; }
+  .news-controls { gap: 4px 12px; }
+}
+
+@media (max-width: 480px) {
+  #app { padding: 8px; gap: 8px; }
+  .tile { padding: 12px; }
+  ul.news-list { grid-template-columns: minmax(0, 1fr); }
+  .news-image img, .news-placeholder { height: 140px; }
+  th { font-size: 11px; }
+}
