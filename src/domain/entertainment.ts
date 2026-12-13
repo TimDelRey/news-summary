@@ -7,3 +7,5 @@ export function horoscopeLabelVisible(kind: 'no-profile' | 'ready'): boolean {
 export function tarotLabelVisible(): boolean {
   return true;
 }
+
+export const TAROT_RULE_HINT = 'Новый расклад — раз в день.';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, epochDay } from './dates';
-import { horoscopeLabelVisible, ENTERTAINMENT_LABEL, tarotLabelVisible } from './entertainment';
+import { horoscopeLabelVisible, ENTERTAINMENT_LABEL, TAROT_RULE_HINT, tarotLabelVisible } from './entertainment';
 import { horoscopeState } from './horoscope';
 import { cardForRoll, tarotTileState } from './tarot';
 
@@ -58,5 +58,11 @@ describe('entertainment label', () => {
     expect(horoscopeLabelVisible('ready')).toBe(true);
     expect(horoscopeLabelVisible('no-profile')).toBe(false);
     expect(tarotLabelVisible()).toBe(true);
+  });
+});
+
+describe('tarot rule hint', () => {
+  it('tells the user a new spread is available once a day', () => {
+    expect(TAROT_RULE_HINT).toBe('Новый расклад — раз в день.');
   });
 });

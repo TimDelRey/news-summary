@@ -62,3 +62,18 @@ describe('README (T10)', () => {
     expect(readme).toContain('Сбросить адаптацию');
   });
 });
+
+describe('README: rule, external services, API plan, ADR', () => {
+  it('explains the once-a-day tarot rule', () => {
+    expect(readme).toContain('## Расклад Таро: правило «один раз в день»');
+    expect(readme).toContain('Новый расклад — раз в день.');
+  });
+  it('has the external services, real API and ADR sections', () => {
+    for (const heading of ['Внешние сервисы', 'Как включить реальные API (пока не реализовано)', 'Ключевые решения (ADR)']) {
+      expect(readme, heading).toContain(`## ${heading}`);
+    }
+    expect(readme).toContain('ADR-001');
+    expect(readme).toContain('ADR-002');
+    expect(readme).toContain('referrerpolicy="no-referrer"');
+  });
+});

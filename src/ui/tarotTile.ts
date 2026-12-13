@@ -1,4 +1,4 @@
-import { tarotLabelVisible } from '../domain/entertainment';
+import { TAROT_RULE_HINT, tarotLabelVisible } from '../domain/entertainment';
 import { findSpread, tarotTileState, type DrawnCard } from '../domain/tarot';
 import type { Store } from '../state/store';
 import { entertainmentBadge } from './entertainmentBadge';
@@ -47,7 +47,9 @@ export function renderTarotTile(container: HTMLElement, store: Store): void {
       });
     }
 
-    mount(container, title, note, cards, button, error);
+    const hint = h('p', { className: 'hint', 'data-test': 'tarot-rule-hint' }, TAROT_RULE_HINT);
+
+    mount(container, title, hint, note, cards, button, error);
   };
 
   render();

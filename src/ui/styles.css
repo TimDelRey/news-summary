@@ -58,3 +58,5 @@ li, p { overflow-wrap: anywhere; }
   .news-image img, .news-placeholder { height: 140px; }
   th { font-size: 11px; }
 }
+
+.hint { margin: 0 0 8px; font-size: 13px; color: #6b7385; }

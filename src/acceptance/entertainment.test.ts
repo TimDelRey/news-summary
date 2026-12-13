@@ -160,6 +160,11 @@ describe('E1-FR6 tarot', () => {
     expect(next.rollTarot(TODAY)).toEqual({ ok: false, error: 'TAROT_PAST_DAY' });
     expect(next.rollTarot('2026-12-01')).toEqual({ ok: false, error: 'TAROT_PAST_DAY' });
   });
+  it('the tarot tile always shows the once-a-day rule hint', () => {
+    expect(tarotTileSource).toContain('TAROT_RULE_HINT');
+    expect(tarotTileSource).toContain("'data-test': 'tarot-rule-hint'");
+    expect(tarotTileSource).toContain('mount(container, title, hint,');
+  });
   it('E1-BR2: the tarot tile renders the entertainment label', () => {
     const src = tarotTileSource;
     expect(src).toContain('entertainmentBadge()');
