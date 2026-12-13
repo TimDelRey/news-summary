@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { isValidDate } from '../domain/dates';
+import { INTEREST_TOPICS } from '../domain/profile';
+import readme from '../../README.md?raw';
+import { INTEREST_BONUS, LIKE_STEP } from '../domain/news';
+import { NEWS_ITEMS } from './news';
+
+describe('NEWS_ITEMS structure (E1-FR7 AC-1, E1-BR3)', () => {
+  it('has 10 to 15 items', () => {
+    expect(NEWS_ITEMS.length).toBeGreaterThanOrEqual(10);
+    expect(NEWS_ITEMS.length).toBeLessThanOrEqual(15);
+  });
+  it('has unique ids and urls', () => {
+    expect(new Set(NEWS_ITEMS.map((n) => n.id)).size).toBe(NEWS_ITEMS.length);
+    expect(new Set(NEWS_ITEMS.map((n) => n.url)).size).toBe(NEWS_ITEMS.length);
+  });
+  it('has https urls to the original and https images', () => {
+    for (const n of NEWS_ITEMS) {
+      expect(n.url.startsWith('https://'), n.id).toBe(true);
+      expect(new URL(n.url).pathname.length, n.id).toBeGreaterThan(1);
+      if (n.imageUrl) expect(n.imageUrl.startsWith('https://'), n.id).toBe(true);
+    }
+  });
+  it('has non-empty title and source, valid dates and tags from INTEREST_TOPICS', () => {
+    for (const n of NEWS_ITEMS) {
+      expect(n.title.trim(), n.id).not.toBe('');
+      expect(n.source.trim(), n.id).not.toBe('');
+      expect(isValidDate(n.publishedAt), n.id).toBe(true);
+      expect(n.tags.length, n.id).toBeGreaterThan(0);
+      for (const t of n.tags) expect(INTEREST_TOPICS, n.id).toContain(t);
+    }
+  });
+  it('covers every interest topic at least once', () => {
+    for (const topic of INTEREST_TOPICS) expect(NEWS_ITEMS.some((n) => n.tags.includes(topic)), topic).toBe(true);
+  });
+  it('has at least one item without an image to exercise the placeholder', () => {
+    expect(NEWS_ITEMS.some((n) => !n.imageUrl)).toBe(true);
+  });
+});
+
+describe('README (T10)', () => {
+  it('has the required sections', () => {
+    for (const heading of [
+      'Сигналы адаптации',
+      'Начальные веса',
+      'Правило изменения весов',
+      'Ограничения',
+      'Происхождение набора новостей',
+      'Где хранится состояние и как его сбросить',
+      'Отступление от vision',
+    ]) {
+      expect(readme, heading).toContain(`## ${heading}`);
+    }
+  });
+  it('states weights equal to the constants', () => {
+    expect(readme).toContain(`**${INTEREST_BONUS}** (константа \`INTEREST_BONUS\`)`);
+    expect(readme).toContain(`**${LIKE_STEP}** (константа \`LIKE_STEP\`)`);
+    expect(readme).toContain('**0**');
+  });
+  it('mentions the storage key and the reset button', () => {
+    expect(readme).toContain('personal-calendar:state');
+    expect(readme).toContain('Сбросить адаптацию');
+  });
+});

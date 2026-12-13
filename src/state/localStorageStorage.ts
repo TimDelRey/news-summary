@@ -1,4 +1,5 @@
 import { isValidDate } from '../domain/dates';
+import { normalizeLikedNews } from '../domain/news';
 import { normalizeSpreads } from '../domain/tarot';
 import { emptyState, type AppState, type StoragePort } from './storage';
 
@@ -40,9 +41,10 @@ export class LocalStorageStorage implements StoragePort {
       if (!raw) return emptyState();
       const parsed: unknown = JSON.parse(raw);
       if (!isObject(parsed) || parsed.version !== FORMAT_VERSION || !isAppState(parsed.state)) return emptyState();
-      const { spreads: rawSpreads, ...rest } = parsed.state;
+      const { spreads: rawSpreads, likedNews: rawLiked, ...rest } = parsed.state;
       const spreads = normalizeSpreads(rawSpreads);
-      return spreads.length ? { ...rest, spreads } : rest;
+      const likedNews = normalizeLikedNews(rawLiked);
+      return { ...rest, ...(spreads.length ? { spreads } : {}), ...(likedNews.length ? { likedNews } : {}) };
     } catch {
       return emptyState();
     }

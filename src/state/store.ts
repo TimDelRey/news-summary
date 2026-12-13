@@ -24,6 +24,8 @@ export interface Store {
   selectDay(day: LocalDate): void;
   selectMonth(year: number, month: number): void;
   rollTarot(day: LocalDate): Result<number>;
+  likeNews(newsId: string): void;
+  resetAdaptation(): boolean;
 }
 
 export interface StoreDeps {
@@ -105,6 +107,18 @@ export function createStore({ clock, storage, random = new SystemRandom() }: Sto
       const roll = drawRoll(random, current?.rolls ?? []);
       commit({ ...state, spreads: withRoll(state.spreads, day, roll) });
       return ok(roll);
+    },
+
+    likeNews(newsId) {
+      if (!newsId || state.likedNews?.includes(newsId)) return;
+      commit({ ...state, likedNews: [...(state.likedNews ?? []), newsId] });
+    },
+
+    resetAdaptation() {
+      if (!state.likedNews?.length) return false;
+      const { likedNews: _removed, ...rest } = state;
+      commit(rest);
+      return true;
     },
 
     selectDay(day) {

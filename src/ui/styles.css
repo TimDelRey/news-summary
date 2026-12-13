@@ -25,3 +25,12 @@ li.card { border: 1px solid #d8dbe3; border-radius: 6px; padding: 8px 12px; marg
 li.card.clarifying { border-style: dashed; }
 .roll { color: #6b7385; font-size: 13px; }
 h3 { font-size: 14px; margin: 12px 0 4px; }
+.tile.wide { grid-column: 1 / -1; }
+.news-controls { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+ul.news-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+li.news-card { display: flex; flex-direction: column; border: 1px solid #d8dbe3; border-radius: 8px; overflow: hidden; }
+.news-image img, .news-placeholder { width: 100%; height: 160px; object-fit: cover; display: block; }
+.news-placeholder { display: flex; align-items: center; justify-content: center; background: #e4e8f0; color: #55607a; font-weight: 600; text-transform: capitalize; }
+.news-body { padding: 8px 12px 12px; }
+.news-body h3 { margin: 0 0 6px; font-size: 15px; }
+ul.why { padding-left: 18px; font-size: 13px; color: #55607a; margin: 6px 0; }

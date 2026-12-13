@@ -6,7 +6,10 @@ import { renderCalendarTile } from './ui/calendarTile';
 import { renderDayList } from './ui/dayList';
 import { renderHabitsTile } from './ui/habitsTile';
 import { renderHoroscopeTile } from './ui/horoscopeTile';
+import { renderNewsTile } from './ui/newsTile';
 import { renderTarotTile } from './ui/tarotTile';
+import { NEWS_ITEMS } from './content/news';
+import { StaticNewsSource } from './state/newsSource';
 import { renderProfileTile } from './ui/profileTile';
 import './ui/styles.css';
 
@@ -20,3 +23,7 @@ for (const render of [renderProfileTile, renderHabitsTile, renderDayList, render
   app.append(tile);
   render(tile, store);
 }
+
+const newsTile = h('section', { className: 'tile wide' });
+app.append(newsTile);
+renderNewsTile(newsTile, store, new StaticNewsSource(NEWS_ITEMS));
