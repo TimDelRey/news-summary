@@ -1,4 +1,5 @@
 import { isValidDate } from '../domain/dates';
+import { normalizeSpreads } from '../domain/tarot';
 import { emptyState, type AppState, type StoragePort } from './storage';
 
 export const STORAGE_KEY = 'personal-calendar:state';
@@ -39,7 +40,9 @@ export class LocalStorageStorage implements StoragePort {
       if (!raw) return emptyState();
       const parsed: unknown = JSON.parse(raw);
       if (!isObject(parsed) || parsed.version !== FORMAT_VERSION || !isAppState(parsed.state)) return emptyState();
-      return parsed.state;
+      const { spreads: rawSpreads, ...rest } = parsed.state;
+      const spreads = normalizeSpreads(rawSpreads);
+      return spreads.length ? { ...rest, spreads } : rest;
     } catch {
       return emptyState();
     }

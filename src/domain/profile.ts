@@ -12,13 +12,13 @@ export const INTEREST_TOPICS: readonly string[] = [
   'происшествия',
 ];
 
-interface ZodiacRange {
+export interface ZodiacRange {
   sign: string;
   from: string;
   to: string;
 }
 
-const ZODIAC_TABLE: readonly ZodiacRange[] = [
+export const ZODIAC_TABLE: readonly ZodiacRange[] = [
   { sign: 'Овен', from: '03-21', to: '04-19' },
   { sign: 'Телец', from: '04-20', to: '05-20' },
   { sign: 'Близнецы', from: '05-21', to: '06-20' },

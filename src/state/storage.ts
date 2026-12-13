@@ -1,5 +1,6 @@
 import type { LocalDate } from '../domain/dates';
 import type { Habit, Mark } from '../domain/habits';
+import type { Spread } from '../domain/tarot';
 
 export interface Profile {
   birthDate: LocalDate;
@@ -10,6 +11,7 @@ export interface AppState {
   profile?: Profile;
   habits: Habit[];
   marks: Mark[];
+  spreads?: Spread[];
 }
 
 export interface StoragePort {

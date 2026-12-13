@@ -64,6 +64,10 @@ function fromDayNumber(z0: number): DateParts {
   return { year, month, day };
 }
 
+export function epochDay(date: LocalDate): number {
+  return toDayNumber(parseDate(date));
+}
+
 export function weekday(date: LocalDate): number {
   const n = toDayNumber(parseDate(date));
   return ((((n + 3) % 7) + 7) % 7) + 1;

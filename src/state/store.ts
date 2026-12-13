@@ -2,7 +2,10 @@ import { isValidDate, parseDate, type LocalDate } from '../domain/dates';
 import { fail, ok, type Result } from '../domain/errors';
 import { canMark, validateTitle, type Habit, type Schedule } from '../domain/habits';
 import { validateBirthDate, validateInterests } from '../domain/profile';
+import { canRoll, drawRoll, findSpread, withRoll } from '../domain/tarot';
+import type { Random } from '../domain/random';
 import type { Clock } from './clock';
+import { SystemRandom } from './random';
 import type { AppState, StoragePort } from './storage';
 
 export interface View {
@@ -20,11 +23,13 @@ export interface Store {
   markDone(habitId: string, day: LocalDate): Result<void>;
   selectDay(day: LocalDate): void;
   selectMonth(year: number, month: number): void;
+  rollTarot(day: LocalDate): Result<number>;
 }
 
 export interface StoreDeps {
   clock: Clock;
   storage: StoragePort;
+  random?: Random;
 }
 
 function nextHabitId(habits: readonly Habit[]): string {
@@ -40,7 +45,7 @@ function normalizeSchedule(schedule: Schedule): Schedule {
   return [...new Set(schedule.filter((d) => Number.isInteger(d) && d >= 1 && d <= 7))].sort((a, b) => a - b);
 }
 
-export function createStore({ clock, storage }: StoreDeps): Store {
+export function createStore({ clock, storage, random = new SystemRandom() }: StoreDeps): Store {
   let state: AppState = storage.load();
   const today0 = parseDate(clock.today());
   let selectedDay: LocalDate = clock.today();
@@ -90,6 +95,16 @@ export function createStore({ clock, storage }: StoreDeps): Store {
       if (state.marks.some((m) => m.habitId === habitId && m.date === day)) return ok(undefined);
       commit({ ...state, marks: [...state.marks, { habitId, date: day }] });
       return ok(undefined);
+    },
+
+    rollTarot(day) {
+      if (!isValidDate(day)) return fail('NONEXISTENT_DATE');
+      const current = findSpread(state.spreads, day);
+      const check = canRoll(current, day, clock.today());
+      if (!check.ok) return check;
+      const roll = drawRoll(random, current?.rolls ?? []);
+      commit({ ...state, spreads: withRoll(state.spreads, day, roll) });
+      return ok(roll);
     },
 
     selectDay(day) {

@@ -19,3 +19,9 @@ button.day.all { background: #8fd19e; }
 button.day.future { opacity: .45; }
 button.day.selected { border-color: #1d2433; }
 .month-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #efe4ff; color: #5b2d9e; vertical-align: middle; }
+ul[data-test=tarot-cards] { list-style: none; padding: 0; }
+li.card { border: 1px solid #d8dbe3; border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; }
+li.card.clarifying { border-style: dashed; }
+.roll { color: #6b7385; font-size: 13px; }
+h3 { font-size: 14px; margin: 12px 0 4px; }

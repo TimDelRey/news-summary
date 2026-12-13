@@ -3,7 +3,10 @@ export type ErrorCode =
   | 'NONEXISTENT_DATE'
   | 'EMPTY_TITLE'
   | 'FUTURE_DAY'
-  | 'NOT_SCHEDULED';
+  | 'NOT_SCHEDULED'
+  | 'TAROT_FUTURE_DAY'
+  | 'TAROT_PAST_DAY'
+  | 'TAROT_SPREAD_COMPLETE';
 
 export type Result<T = void> = { ok: true; value: T } | { ok: false; error: ErrorCode };
 
