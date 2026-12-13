@@ -12,8 +12,8 @@ export function renderCalendarTile(container: HTMLElement, store: Store): void {
     const grid = monthGrid(month.year, month.month, state.habits, state.marks);
     const hasMarks = state.marks.length > 0;
 
-    const prev = h('button', { type: 'button' }, '←');
-    const next = h('button', { type: 'button' }, '→');
+    const prev = h('button', { type: 'button', className: 'nav', 'aria-label': 'Предыдущий месяц' }, '←');
+    const next = h('button', { type: 'button', className: 'nav', 'aria-label': 'Следующий месяц' }, '→');
     prev.addEventListener('click', () => store.selectMonth(month.year, month.month - 1));
     next.addEventListener('click', () => store.selectMonth(month.year, month.month + 1));
 

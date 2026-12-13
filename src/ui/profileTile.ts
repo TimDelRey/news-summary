@@ -36,7 +36,7 @@ export function renderProfileTile(container: HTMLElement, store: Store): void {
       {},
       h('label', {}, 'Дата рождения ', dateInput),
       h('fieldset', {}, h('legend', {}, 'Интересы'), ...checks),
-      h('button', { type: 'submit' }, 'Сохранить профиль'),
+      h('button', { type: 'submit', className: 'primary' }, 'Сохранить профиль'),
       error,
     );
     form.addEventListener('submit', (e) => {

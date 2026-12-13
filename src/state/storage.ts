@@ -12,7 +12,7 @@ export interface AppState {
   habits: Habit[];
   marks: Mark[];
   spreads?: Spread[];
-  likedNews?: string[];
+  hiddenNews?: string[];
 }
 
 export interface StoragePort {

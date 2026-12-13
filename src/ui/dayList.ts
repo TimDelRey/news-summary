@@ -15,7 +15,7 @@ export function renderDayList(container: HTMLElement, store: Store): void {
 
     const items = habits.map((habit) => {
       const done = isDone(state.marks, habit.id, selectedDay);
-      const button = h('button', { type: 'button', 'data-habit': habit.id, disabled: done }, done ? 'Выполнено' : 'Отметить выполненной');
+      const button = h('button', { type: 'button', className: 'quiet', 'data-habit': habit.id, disabled: done }, done ? 'Выполнено' : 'Отметить выполненной');
       button.addEventListener('click', () => {
         const result = store.markDone(habit.id, selectedDay);
         if (!result.ok) {
@@ -30,7 +30,7 @@ export function renderDayList(container: HTMLElement, store: Store): void {
         { className: done ? 'done' : '' },
         h('span', {}, habit.title),
         ' ',
-        h('span', { className: 'streak', 'data-test': 'streak' }, `Серия: ${currentStreak(habit, state.marks, today)}`),
+        h('span', { className: 'meta', 'data-test': 'streak' }, `Серия: ${currentStreak(habit, state.marks, today)}`),
         ' ',
         button,
       );

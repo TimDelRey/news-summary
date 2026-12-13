@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  HIDE_STEP,
   INTEREST_BONUS,
   newsTileState,
-  normalizeLikedNews,
+  normalizeHiddenNews,
   rankNews,
-  topicLikes,
+  topicHidden,
   type NewsItem,
   type RankOptions,
 } from './news';
@@ -25,7 +26,7 @@ const items = [
   item('d', '2026-12-09', 'наука', 'технологии'),
 ];
 
-const opts = (over: Partial<RankOptions> = {}): RankOptions => ({ interests: [], likedIds: [], onlyMine: false, ...over });
+const opts = (over: Partial<RankOptions> = {}): RankOptions => ({ interests: [], hiddenIds: [], onlyMine: false, ...over });
 const ids = (o: RankOptions) => rankNews(items, o).map((r) => r.item.id);
 
 describe('rankNews (E1-FR8)', () => {
@@ -54,37 +55,61 @@ describe('rankNews (E1-FR8)', () => {
   });
 });
 
-describe('adaptation by likes (E1-FR9, E1-FR10)', () => {
-  it('AC-1: a like raises the topic and moves its news up', () => {
-    expect(ids(opts())).toEqual(['b', 'c', 'a', 'd']);
-    expect(ids(opts({ likedIds: ['a'] }))).toEqual(['a', 'd', 'b', 'c']);
+describe('adaptation by hidden news (E1-FR12, E1-FR13)', () => {
+  const sci = [...items, item('e', '2026-12-08', 'наука')];
+  const order = (o: RankOptions, list = sci) => rankNews(list, o).map((r) => r.item.id);
+
+  it('FR12 AC-2: hiding lowers the topic below the others and marks the entry hidden', () => {
+    const base = opts({ interests: ['наука', 'спорт'] });
+    expect(order(base)).toEqual(['b', 'a', 'd', 'e', 'c']);
+    const hiddenB = rankNews(sci, { ...base, hiddenIds: ['b'] });
+    expect(hiddenB.map((r) => r.item.id)).toEqual(['a', 'd', 'e', 'b', 'c']);
+    expect(hiddenB.find((r) => r.item.id === 'b')?.hidden).toBe(true);
+    expect(hiddenB.find((r) => r.item.id === 'a')?.hidden).toBe(false);
   });
-  it('AC-2: reasons mention the like effect only for the liked topic', () => {
-    const ranked = rankNews(items, opts({ likedIds: ['a'] }));
-    expect(ranked.find((r) => r.item.id === 'd')?.reasons.join(' ')).toMatch(/отметки «интересно»/);
-    expect(ranked.find((r) => r.item.id === 'b')?.reasons.join(' ')).not.toMatch(/отметки «интересно»/);
+  it('FR12 AC-3: restoring brings back the previous order', () => {
+    const base = opts({ interests: ['наука'] });
+    const hidden = order({ ...base, hiddenIds: ['a'] });
+    expect(hidden).toEqual(order(base));
+    expect(order({ ...base, hiddenIds: [] })).toEqual(order(base));
   });
-  it('AC-3: topics with more likes are above topics with fewer', () => {
-    const more = [...items, item('e', '2026-12-01', 'спорт'), item('f', '2026-12-02', 'спорт')];
-    const order = rankNews(more, opts({ likedIds: ['a', 'e', 'f'] })).map((r) => r.item.id);
-    expect(order.indexOf('b')).toBeLessThan(order.indexOf('a'));
+  it('FR12 AC-4: reasons of the lowered topic name the hidden news', () => {
+    const ranked = rankNews(sci, opts({ interests: ['наука'], hiddenIds: ['a'] }));
+    expect(ranked.find((r) => r.item.id === 'e')?.reasons.join(' ')).toMatch(/скрыто новостей по теме — 1/);
+    expect(ranked.find((r) => r.item.id === 'e')?.reasons.join(' ')).toContain('понижена');
+    expect(ranked.find((r) => r.item.id === 'b')?.reasons.join(' ')).not.toMatch(/скрыто/);
   });
-  it('a like on one tag of a multi-tag news raises every tag of it', () => {
-    expect(topicLikes(items, ['c'])).toEqual({ политика: 1, экономика: 1 });
+  it('FR12 AC-5: weight never goes below 0, a topic outside interests keeps its order', () => {
+    const many = [item('s1', '2026-12-01', 'спорт'), item('s2', '2026-12-02', 'спорт'), item('s3', '2026-12-03', 'спорт'), item('s4', '2026-12-04', 'спорт'), item('s5', '2026-12-05', 'спорт'), item('p', '2026-12-06', 'политика')];
+    const base = opts({ interests: ['спорт'] });
+    const three = rankNews(many, { ...base, hiddenIds: ['s1', 's2', 's3'] }).map((r) => r.score);
+    const five = rankNews(many, { ...base, hiddenIds: ['s1', 's2', 's3', 's4', 's5'] }).map((r) => r.score);
+    expect(Math.min(...five)).toBe(0);
+    expect(three.some((x) => x === 0)).toBe(true);
+    expect(five.every((x) => x >= 0)).toBe(true);
+    expect(order(opts({ hiddenIds: ['b'] }), items)).toEqual(order(opts(), items));
   });
-  it('unknown liked ids are ignored in weights', () => {
-    expect(ids(opts({ likedIds: ['zzz'] }))).toEqual(ids(opts()));
+  it('FR12 AC-6: a topic with more hidden news is below a topic with fewer', () => {
+    const list = [item('x1', '2026-12-01', 'наука'), item('x2', '2026-12-02', 'наука'), item('y1', '2026-12-03', 'спорт'), item('y2', '2026-12-04', 'спорт')];
+    const out = order(opts({ interests: ['наука', 'спорт'], hiddenIds: ['x1', 'x2', 'y1'] }), list);
+    expect(out.indexOf('y2')).toBeLessThan(out.indexOf('x1'));
   });
-  it('FR10 AC-1/2: empty liked list restores interests-only order without like reasons', () => {
-    const before = rankNews(items, opts({ interests: ['наука'], likedIds: ['b', 'b2'] }));
-    const after = rankNews(items, opts({ interests: ['наука'] }));
-    expect(before.find((r) => r.item.id === 'b')?.reasons.join(' ')).toMatch(/отметки/);
-    expect(after.map((r) => r.reasons.join(' ')).join(' ')).not.toMatch(/отметки/);
-    expect(after.map((r) => r.item.id)).toEqual(['a', 'd', 'b', 'c']);
+  it('a hidden multi-tag news lowers every tag of it', () => {
+    expect(topicHidden(items, ['c'])).toEqual({ политика: 1, экономика: 1 });
   });
-  it('an interest outweighs one like but not four', () => {
+  it('unknown hidden ids are ignored in weights', () => {
+    expect(order(opts({ hiddenIds: ['zzz'] }), items)).toEqual(order(opts(), items));
+  });
+  it('FR13 AC-1/2: empty hidden list restores interests-only order without hidden reasons', () => {
+    const before = rankNews(sci, opts({ interests: ['наука'], hiddenIds: ['a', 'd'] }));
+    const after = rankNews(sci, opts({ interests: ['наука'] }));
+    expect(before.map((r) => r.reasons.join(' ')).join(' ')).toMatch(/скрыто новостей/);
+    expect(after.map((r) => r.reasons.join(' ')).join(' ')).not.toMatch(/скрыто/);
+    expect(after.map((r) => r.item.id)).toEqual(['a', 'd', 'e', 'b', 'c']);
+  });
+  it('interest bonus is 3 and the step is 1', () => {
     expect(INTEREST_BONUS).toBe(3);
-    expect(ids(opts({ interests: ['наука'], likedIds: ['b'] }))[0]).toBe('a');
+    expect(HIDE_STEP).toBe(1);
   });
 });
 
@@ -97,13 +122,13 @@ describe('newsTileState (E1-FR7 AC-4)', () => {
   });
 });
 
-describe('normalizeLikedNews (ADR-002 amendment 2)', () => {
+describe('normalizeHiddenNews (ADR-002 amendment 3)', () => {
   it('keeps valid unique strings only', () => {
-    expect(normalizeLikedNews(['a', 'a', '', 5, null, 'b', 'x'.repeat(201)])).toEqual(['a', 'b']);
+    expect(normalizeHiddenNews(['a', 'a', '', 5, null, 'b', 'x'.repeat(201)])).toEqual(['a', 'b']);
   });
   it('returns an empty list for non-arrays and caps the length', () => {
-    expect(normalizeLikedNews(undefined)).toEqual([]);
-    expect(normalizeLikedNews({})).toEqual([]);
-    expect(normalizeLikedNews(Array.from({ length: 600 }, (_, i) => `n${i}`))).toHaveLength(500);
+    expect(normalizeHiddenNews(undefined)).toEqual([]);
+    expect(normalizeHiddenNews({})).toEqual([]);
+    expect(normalizeHiddenNews(Array.from({ length: 600 }, (_, i) => `n${i}`))).toHaveLength(500);
   });
 });

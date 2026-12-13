@@ -11,7 +11,7 @@ function cardNode(card: DrawnCard): HTMLElement {
     'li',
     { className: card.clarifying ? 'card clarifying' : 'card', 'data-test': 'tarot-card' },
     h('div', {}, h('strong', {}, card.name), ' ', h('span', { className: 'roll', 'data-test': 'tarot-roll' }, `Бросок: ${card.roll}`)),
-    card.clarifying ? h('div', { className: 'streak' }, 'Уточняющая карта') : null,
+    card.clarifying ? h('div', { className: 'meta' }, 'Уточняющая карта') : null,
     h('p', {}, card.meaning),
   );
 }
@@ -36,7 +36,7 @@ export function renderTarotTile(container: HTMLElement, store: Store): void {
     let button: HTMLElement | null = null;
     if (tile.kind === 'today-empty' || tile.kind === 'today-drawing' || tile.kind === 'today-ready') {
       const label = tile.kind === 'today-ready' ? 'Бросить кубик: уточняющая карта' : 'Бросить кубик';
-      button = h('button', { type: 'button', 'data-test': 'tarot-roll-button' }, label);
+      button = h('button', { type: 'button', className: 'primary', 'data-test': 'tarot-roll-button' }, label);
       button.addEventListener('click', () => {
         const result = store.rollTarot(selectedDay);
         if (!result.ok) {

@@ -1,8 +1,8 @@
 import type { LocalDate } from './dates';
 
 export const INTEREST_BONUS = 3;
-export const LIKE_STEP = 1;
-export const MAX_LIKED = 500;
+export const HIDE_STEP = 1;
+export const MAX_HIDDEN = 500;
 
 export interface NewsItem {
   id: string;
@@ -18,12 +18,13 @@ export interface RankedNews {
   item: NewsItem;
   topic: string;
   score: number;
+  hidden: boolean;
   reasons: string[];
 }
 
 export interface RankOptions {
   interests: readonly string[];
-  likedIds: readonly string[];
+  hiddenIds: readonly string[];
   onlyMine: boolean;
 }
 
@@ -36,25 +37,25 @@ export function primaryTopic(item: NewsItem): string {
   return item.tags[0] ?? '';
 }
 
-export function topicLikes(items: readonly NewsItem[], likedIds: readonly string[]): Record<string, number> {
-  const liked = new Set(likedIds);
-  const likes: Record<string, number> = {};
+export function topicHidden(items: readonly NewsItem[], hiddenIds: readonly string[]): Record<string, number> {
+  const hidden = new Set(hiddenIds);
+  const counts: Record<string, number> = {};
   for (const item of items) {
-    if (!liked.has(item.id)) continue;
-    for (const tag of item.tags) likes[tag] = (likes[tag] ?? 0) + LIKE_STEP;
+    if (!hidden.has(item.id)) continue;
+    for (const tag of item.tags) counts[tag] = (counts[tag] ?? 0) + 1;
   }
-  return likes;
+  return counts;
 }
 
-function tagWeight(tag: string, interests: readonly string[], likes: Record<string, number>): number {
-  return (interests.includes(tag) ? INTEREST_BONUS : 0) + (likes[tag] ?? 0);
+function tagWeight(tag: string, interests: readonly string[], counts: Record<string, number>): number {
+  return Math.max(0, (interests.includes(tag) ? INTEREST_BONUS : 0) - (counts[tag] ?? 0) * HIDE_STEP);
 }
 
-export function cardTopic(item: NewsItem, interests: readonly string[], likes: Record<string, number>): string {
+export function cardTopic(item: NewsItem, interests: readonly string[], counts: Record<string, number>): string {
   let best = item.tags[0] ?? '';
   let bestWeight = -1;
   for (const tag of item.tags) {
-    const weight = tagWeight(tag, interests, likes);
+    const weight = tagWeight(tag, interests, counts);
     if (weight > bestWeight) {
       best = tag;
       bestWeight = weight;
@@ -63,7 +64,7 @@ export function cardTopic(item: NewsItem, interests: readonly string[], likes: R
   return best;
 }
 
-function explain(item: NewsItem, topic: string, interests: readonly string[], likes: Record<string, number>): string[] {
+function explain(item: NewsItem, topic: string, interests: readonly string[], counts: Record<string, number>): string[] {
   const reasons: string[] = [];
   if (interests.length === 0) {
     reasons.push('Интересы не выбраны: порядок по умолчанию, новые выше.');
@@ -73,23 +74,25 @@ function explain(item: NewsItem, topic: string, interests: readonly string[], li
     const other = item.tags.some((t) => t !== topic && interests.includes(t));
     reasons.push(`Тема «${topic}» не входит в ваши интересы.${other ? ' Другая тема новости есть в ваших интересах.' : ''}`);
   }
-  if ((likes[topic] ?? 0) > 0) {
-    reasons.push(`Повлияли отметки «интересно» по теме: ${topic} (${likes[topic]}).`);
+  if ((counts[topic] ?? 0) > 0) {
+    reasons.push(`Тема «${topic}» понижена: скрыто новостей по теме — ${counts[topic]}.`);
   }
   return reasons;
 }
 
 export function rankNews(items: readonly NewsItem[], options: RankOptions): RankedNews[] {
-  const likes = topicLikes(items, options.likedIds);
+  const counts = topicHidden(items, options.hiddenIds);
+  const hidden = new Set(options.hiddenIds);
   const entries = items
     .filter((item) => !options.onlyMine || item.tags.some((t) => options.interests.includes(t)))
     .map((item) => {
-      const topic = cardTopic(item, options.interests, likes);
+      const topic = cardTopic(item, options.interests, counts);
       return {
         item,
         topic,
-        score: item.tags.reduce((sum, tag) => sum + tagWeight(tag, options.interests, likes), 0),
-        reasons: explain(item, topic, options.interests, likes),
+        score: item.tags.reduce((sum, tag) => sum + tagWeight(tag, options.interests, counts), 0),
+        hidden: hidden.has(item.id),
+        reasons: explain(item, topic, options.interests, counts),
       };
     });
   return entries.sort(
@@ -107,7 +110,7 @@ export function newsTileState(items: readonly NewsItem[] | null, options: RankOp
   return entries.length ? { kind: 'ready', entries } : { kind: 'empty', reason: 'no-matching' };
 }
 
-export function normalizeLikedNews(raw: unknown): string[] {
+export function normalizeHiddenNews(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
   const result: string[] = [];
@@ -115,7 +118,7 @@ export function normalizeLikedNews(raw: unknown): string[] {
     if (typeof value !== 'string' || value === '' || value.length > 200 || seen.has(value)) continue;
     seen.add(value);
     result.push(value);
-    if (result.length >= MAX_LIKED) break;
+    if (result.length >= MAX_HIDDEN) break;
   }
   return result;
 }

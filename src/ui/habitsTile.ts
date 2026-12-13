@@ -41,7 +41,7 @@ export function renderHabitsTile(container: HTMLElement, store: Store): void {
       h('label', {}, daily, 'Каждый день'),
       h('label', {}, days, 'По дням недели'),
       h('div', { className: 'weekdays' }, ...dayBoxes),
-      h('button', { type: 'submit' }, 'Создать привычку'),
+      h('button', { type: 'submit', className: 'primary' }, 'Создать привычку'),
       error,
     );
     daily.addEventListener('change', () => (mode = 'daily'));

@@ -1,7 +1,11 @@
 export const ENTERTAINMENT_LABEL = 'Развлекательный контент';
 
-export function horoscopeLabelVisible(kind: 'no-profile' | 'ready'): boolean {
-  return kind === 'ready';
+export function horoscopeLabelVisible(): boolean {
+  return true;
+}
+
+export function installLabelVisible(): boolean {
+  return true;
 }
 
 export function tarotLabelVisible(): boolean {

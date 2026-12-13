@@ -67,8 +67,14 @@ describe('E1-FR5 horoscope and install', () => {
   });
   it('E1-FR5 AC-5 / E1-BR2: the horoscope tile renders the entertainment label', () => {
     const src = horoscopeTileSource;
-    expect(src).toContain('entertainmentBadge()');
-    expect(src).toContain('horoscopeLabelVisible');
+    expect(src).toContain("h('h3', {}, 'Гороскоп', ' ', horoscopeLabelVisible() ? entertainmentBadge() : null)");
+    expect(src).toContain("h('h3', {}, 'Установка дня', ' ', installLabelVisible() ? entertainmentBadge() : null)");
+    expect(src.match(/entertainmentBadge\(\)/g)).toHaveLength(2);
+  });
+  it('E1-BR2 / E1-NFR2 v3: the horoscope and install labels do not depend on the profile', () => {
+    expect(horoscopeTileSource).not.toContain("h2', {}, 'Гороскоп и установка', ' '");
+    expect(horoscopeTileSource).not.toContain('ready ? entertainmentBadge');
+    expect(horoscopeTileSource).toContain('install-no-profile');
   });
 });
 

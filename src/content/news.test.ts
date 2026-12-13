@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isValidDate } from '../domain/dates';
 import { INTEREST_TOPICS } from '../domain/profile';
 import readme from '../../README.md?raw';
-import { INTEREST_BONUS, LIKE_STEP } from '../domain/news';
+import { HIDE_STEP, INTEREST_BONUS } from '../domain/news';
 import { NEWS_ITEMS } from './news';
 
 describe('NEWS_ITEMS structure (E1-FR7 AC-1, E1-BR3)', () => {
@@ -54,12 +54,27 @@ describe('README (T10)', () => {
   });
   it('states weights equal to the constants', () => {
     expect(readme).toContain(`**${INTEREST_BONUS}** (константа \`INTEREST_BONUS\`)`);
-    expect(readme).toContain(`**${LIKE_STEP}** (константа \`LIKE_STEP\`)`);
+    expect(readme).toContain(`**${HIDE_STEP}** (константа \`HIDE_STEP\`)`);
     expect(readme).toContain('**0**');
   });
   it('mentions the storage key and the reset button', () => {
     expect(readme).toContain('personal-calendar:state');
     expect(readme).toContain('Сбросить адаптацию');
+  });
+});
+
+describe('README WP-007: signals, fonts', () => {
+  it('describes "Не интересно", the lower bound and the undo/reset', () => {
+    expect(readme).toContain('«Не интересно»');
+    expect(readme).toContain('нижний предел 0'.replace('нижний', 'Нижний'));
+    expect(readme).toContain('Отменить');
+    expect(readme).not.toContain('LIKE_STEP');
+    expect(readme).not.toContain('Интересно»: новости');
+  });
+  it('records the font decision: system stack, no Google Fonts requests', () => {
+    expect(readme).toContain('системный стек');
+    expect(readme).toContain('Google Fonts');
+    expect(readme).toContain('Внешних запросов за шрифтами нет');
   });
 });
 

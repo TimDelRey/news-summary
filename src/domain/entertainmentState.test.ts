@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, epochDay } from './dates';
-import { horoscopeLabelVisible, ENTERTAINMENT_LABEL, TAROT_RULE_HINT, tarotLabelVisible } from './entertainment';
+import { horoscopeLabelVisible, installLabelVisible, ENTERTAINMENT_LABEL, TAROT_RULE_HINT, tarotLabelVisible } from './entertainment';
 import { horoscopeState } from './horoscope';
 import { cardForRoll, tarotTileState } from './tarot';
 
@@ -55,8 +55,8 @@ describe('entertainment label', () => {
     expect(ENTERTAINMENT_LABEL).toBe('Развлекательный контент');
   });
   it('is visible whenever entertainment content is shown', () => {
-    expect(horoscopeLabelVisible('ready')).toBe(true);
-    expect(horoscopeLabelVisible('no-profile')).toBe(false);
+    expect(horoscopeLabelVisible()).toBe(true);
+    expect(installLabelVisible()).toBe(true);
     expect(tarotLabelVisible()).toBe(true);
   });
 });

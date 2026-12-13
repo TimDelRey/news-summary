@@ -1,6 +1,7 @@
 import { isValidDate, parseDate, type LocalDate } from '../domain/dates';
 import { fail, ok, type Result } from '../domain/errors';
 import { canMark, validateTitle, type Habit, type Schedule } from '../domain/habits';
+import { MAX_HIDDEN } from '../domain/news';
 import { validateBirthDate, validateInterests } from '../domain/profile';
 import { canRoll, drawRoll, findSpread, withRoll } from '../domain/tarot';
 import type { Random } from '../domain/random';
@@ -24,7 +25,8 @@ export interface Store {
   selectDay(day: LocalDate): void;
   selectMonth(year: number, month: number): void;
   rollTarot(day: LocalDate): Result<number>;
-  likeNews(newsId: string): void;
+  hideNews(newsId: string): void;
+  restoreNews(newsId: string): void;
   resetAdaptation(): boolean;
 }
 
@@ -109,14 +111,23 @@ export function createStore({ clock, storage, random = new SystemRandom() }: Sto
       return ok(roll);
     },
 
-    likeNews(newsId) {
-      if (!newsId || state.likedNews?.includes(newsId)) return;
-      commit({ ...state, likedNews: [...(state.likedNews ?? []), newsId] });
+    hideNews(newsId) {
+      const hidden = state.hiddenNews ?? [];
+      if (!newsId || hidden.includes(newsId) || hidden.length >= MAX_HIDDEN) return;
+      commit({ ...state, hiddenNews: [...hidden, newsId] });
+    },
+
+    restoreNews(newsId) {
+      const hidden = state.hiddenNews ?? [];
+      if (!hidden.includes(newsId)) return;
+      const left = hidden.filter((id) => id !== newsId);
+      const { hiddenNews: _removed, ...rest } = state;
+      commit(left.length ? { ...rest, hiddenNews: left } : rest);
     },
 
     resetAdaptation() {
-      if (!state.likedNews?.length) return false;
-      const { likedNews: _removed, ...rest } = state;
+      if (!state.hiddenNews?.length) return false;
+      const { hiddenNews: _removed, ...rest } = state;
       commit(rest);
       return true;
     },

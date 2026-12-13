@@ -24,11 +24,24 @@ export function renderNewsTile(container: HTMLElement, store: Store, source: New
   let onlyMine = false;
   let resetMessage = '';
 
-  const card = ({ item, topic, reasons }: RankedNews, liked: boolean): HTMLElement => {
-    const button = h('button', { type: 'button', 'data-test': 'news-like', disabled: liked }, liked ? 'Отмечено' : 'Интересно');
-    button.addEventListener('click', () => {
+  const card = ({ item, topic, reasons, hidden }: RankedNews): HTMLElement => {
+    if (hidden) {
+      const undo = h('button', { type: 'button', className: 'link-button', 'data-test': 'news-undo' }, 'Отменить');
+      undo.addEventListener('click', () => {
+        resetMessage = '';
+        store.restoreNews(item.id);
+      });
+      return h(
+        'li',
+        { className: 'news-card dismissed', 'data-test': 'news-hidden-stub', 'data-id': item.id },
+        h('span', {}, 'Скрыто, таких новостей будет меньше'),
+        undo,
+      );
+    }
+    const hide = h('button', { type: 'button', className: 'quiet', 'data-test': 'news-hide' }, 'Не интересно');
+    hide.addEventListener('click', () => {
       resetMessage = '';
-      store.likeNews(item.id);
+      store.hideNews(item.id);
     });
     return h(
       'li',
@@ -39,33 +52,37 @@ export function renderNewsTile(container: HTMLElement, store: Store, source: New
         { className: 'news-body' },
         h('h3', {}, link(item, item.title)),
         h(
-          'div',
-          { className: 'streak' },
+          'p',
+          { className: 'meta' },
           `${item.source}, ${item.publishedAt}, тема: `,
           h('span', { 'data-test': 'news-topic' }, topic),
         ),
         h('ul', { className: 'why', 'data-test': 'news-why' }, ...reasons.map((r) => h('li', {}, r))),
-        button,
+        h('div', { className: 'news-foot' }, hide),
       ),
     );
+  };
+
+  const tab = (label: string, active: boolean, test: string, value: boolean): HTMLElement => {
+    const button = h('button', { type: 'button', className: active ? 'tab active' : 'tab', 'aria-pressed': String(active), 'data-test': test }, label);
+    button.addEventListener('click', () => {
+      onlyMine = value;
+      render();
+    });
+    return button;
   };
 
   const render = () => {
     const { state } = store.getView();
     const interests = state.profile?.interests ?? [];
-    const likedIds = state.likedNews ?? [];
-    const tile = newsTileState(items, { interests, likedIds, onlyMine });
+    const hiddenIds = state.hiddenNews ?? [];
+    const tile = newsTileState(items, { interests, hiddenIds, onlyMine });
 
-    const toggle = h('input', { type: 'checkbox', checked: onlyMine, 'data-test': 'news-only-mine' });
-    toggle.addEventListener('change', () => {
-      onlyMine = toggle.checked;
-      render();
-    });
-    const reset = h('button', { type: 'button', 'data-test': 'news-reset' }, 'Сбросить адаптацию');
-    const resetNote = h('p', { className: 'streak', role: 'status', 'data-test': 'news-reset-note' }, resetMessage);
+    const reset = h('button', { type: 'button', className: 'quiet', 'data-test': 'news-reset' }, 'Сбросить адаптацию');
+    const resetNote = h('p', { className: 'meta', role: 'status', 'data-test': 'news-reset-note' }, resetMessage);
     reset.addEventListener('click', () => {
       const had = store.resetAdaptation();
-      resetMessage = had ? 'Адаптация сброшена.' : 'Сбрасывать нечего: отметок «интересно» нет.';
+      resetMessage = had ? 'Адаптация сброшена.' : 'Сбрасывать нечего: скрытых новостей нет.';
       if (had) render();
       else resetNote.textContent = resetMessage;
     });
@@ -77,19 +94,22 @@ export function renderNewsTile(container: HTMLElement, store: Store, source: New
       body = h(
         'p',
         { className: 'empty', 'data-test': 'news-empty' },
-        tile.reason === 'no-news' ? 'Новостей пока нет.' : 'Нет новостей по вашим темам. Выберите интересы в профиле или выключите фильтр.',
+        tile.reason === 'no-news' ? 'Новостей пока нет.' : 'Нет новостей по вашим темам. Выберите интересы в профиле или откройте вкладку «Все».',
       );
     } else {
-      const liked = new Set(likedIds);
-      body = h('ul', { className: 'news-list', 'data-test': 'news-list' }, ...tile.entries.map((e) => card(e, liked.has(e.item.id))));
+      body = h('ul', { className: 'news-list', 'data-test': 'news-list' }, ...tile.entries.map(card));
     }
 
     mount(
       container,
-      h('h2', {}, 'Новости'),
-      h('div', { className: 'news-controls' }, h('label', {}, toggle, ' Только мои темы'), ' ', reset),
-      resetNote,
+      h(
+        'div',
+        { className: 'news-head' },
+        h('h2', {}, 'Новости'),
+        h('div', { className: 'tabs', role: 'group', 'aria-label': 'Показывать' }, tab('Все', !onlyMine, 'news-tab-all', false), tab('Только мои темы', onlyMine, 'news-tab-mine', true)),
+      ),
       body,
+      h('div', { className: 'news-reset-row' }, reset, resetNote),
     );
   };
 
