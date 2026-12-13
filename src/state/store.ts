@@ -1,3 +1,4 @@
+import { layoutFor, type TileCells } from '../domain/dashboardLayout';
 import { isValidDate, parseDate, type LocalDate } from '../domain/dates';
 import { fail, ok, type Result } from '../domain/errors';
 import { canMark, validateTitle, type Habit, type Schedule } from '../domain/habits';
@@ -25,9 +26,11 @@ export interface Store {
   selectDay(day: LocalDate): void;
   selectMonth(year: number, month: number): void;
   rollTarot(day: LocalDate): Result<number>;
-  hideNews(newsId: string): void;
+  hideNews(newsId: string, tags?: readonly string[]): boolean;
   restoreNews(newsId: string): void;
   resetAdaptation(): boolean;
+  saveTileLayout(cells: TileCells): void;
+  resetTileLayout(): void;
 }
 
 export interface StoreDeps {
@@ -111,25 +114,39 @@ export function createStore({ clock, storage, random = new SystemRandom() }: Sto
       return ok(roll);
     },
 
-    hideNews(newsId) {
+    hideNews(newsId, tags) {
       const hidden = state.hiddenNews ?? [];
-      if (!newsId || hidden.includes(newsId) || hidden.length >= MAX_HIDDEN) return;
-      commit({ ...state, hiddenNews: [...hidden, newsId] });
+      if (!newsId || newsId.length > 200 || hidden.includes(newsId) || hidden.length >= MAX_HIDDEN) return false;
+      const hiddenNewsTopics = tags ? { ...state.hiddenNewsTopics, [newsId]: validateInterests(tags) } : state.hiddenNewsTopics;
+      commit({ ...state, hiddenNews: [...hidden, newsId], ...(hiddenNewsTopics ? { hiddenNewsTopics } : {}) });
+      return true;
     },
 
     restoreNews(newsId) {
       const hidden = state.hiddenNews ?? [];
       if (!hidden.includes(newsId)) return;
       const left = hidden.filter((id) => id !== newsId);
-      const { hiddenNews: _removed, ...rest } = state;
-      commit(left.length ? { ...rest, hiddenNews: left } : rest);
+      const { hiddenNews: _removed, hiddenNewsTopics: savedTopics, ...rest } = state;
+      const hiddenNewsTopics = { ...savedTopics };
+      delete hiddenNewsTopics[newsId];
+      commit(left.length ? { ...rest, hiddenNews: left, ...(Object.keys(hiddenNewsTopics).length ? { hiddenNewsTopics } : {}) } : rest);
     },
 
     resetAdaptation() {
       if (!state.hiddenNews?.length) return false;
-      const { hiddenNews: _removed, ...rest } = state;
+      const { hiddenNews: _removed, hiddenNewsTopics: _topics, ...rest } = state;
       commit(rest);
       return true;
+    },
+
+    saveTileLayout(cells) {
+      commit({ ...state, tileLayout: layoutFor(cells) });
+    },
+
+    resetTileLayout() {
+      if (!state.tileLayout) return;
+      const { tileLayout: _removed, ...rest } = state;
+      commit(rest);
     },
 
     selectDay(day) {

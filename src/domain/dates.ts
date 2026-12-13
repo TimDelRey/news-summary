@@ -37,6 +37,17 @@ export function formatDate({ year, month, day }: DateParts): LocalDate {
   return `${p(year, 4)}-${p(month, 2)}-${p(day, 2)}`;
 }
 
+const MONTH_GENITIVE = [
+  'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+  'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+] as const;
+
+// Human-readable Russian form for display, e.g. "13 декабря 2026" (vs the ISO "2026-12-13").
+export function formatHumanDate(date: LocalDate): string {
+  const { year, month, day } = parseDate(date);
+  return `${day} ${MONTH_GENITIVE[month - 1]} ${year}`;
+}
+
 export function compare(a: LocalDate, b: LocalDate): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }

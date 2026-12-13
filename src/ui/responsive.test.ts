@@ -8,9 +8,9 @@ describe('responsive layout guard (vision.md, «Границы»: адаптив
     expect(indexHtml).toContain('width=device-width');
   });
   it('has a fluid tile grid and breakpoints for tablet and phone', () => {
-    expect(styles).toContain('repeat(auto-fit, minmax(320px, 1fr))');
+    expect(styles).toContain('minmax(0, 1fr) minmax(320px, .47fr)');
     expect(styles).toContain('@media (max-width: 768px)');
-    expect(styles).toContain('@media (max-width: 480px)');
+    expect(styles).toContain('@media (max-width: 540px)');
   });
   it('keeps touch targets at least 44px on narrow screens', () => {
     expect(styles).toMatch(/@media \(max-width: 768px\)[\s\S]*min-height: 44px/);

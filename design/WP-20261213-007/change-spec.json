@@ -1,0 +1,273 @@
+{
+  "workPackageId": "WP-20261213-007",
+  "requirementIds": [
+    "E1-FR11",
+    "E1-FR12",
+    "E1-FR13",
+    "E1-NFR2",
+    "E1-BR2",
+    "E1-BR3"
+  ],
+  "decisionIds": [
+    "ADR-001",
+    "ADR-002"
+  ],
+  "productRootHint": "../..",
+  "researchGlobs": [
+    "src/**/*.js",
+    "lib/**/*.js",
+    "test/**/*.js"
+  ],
+  "changes": [
+    {
+      "file": "src/domain/news.ts",
+      "description": "Домен: HIDE_STEP, topicHidden, вес темы не ниже 0, hidden в RankedNews, «почему» про скрытые, normalizeHiddenNews",
+      "op": "edit",
+      "match": "\nexport const INTEREST_BONUS = 3;\nexport const LIKE_STEP = 1;\nexport const MAX_LIKED = 500;\n\nexport interface NewsItem {",
+      "replace": "\nexport const INTEREST_BONUS = 3;\nexport const HIDE_STEP = 1;\nexport const MAX_HIDDEN = 500;\n\nexport interface NewsItem {"
+    },
+    {
+      "file": "src/domain/news.ts",
+      "description": "Домен: HIDE_STEP, topicHidden, вес темы не ниже 0, hidden в RankedNews, «почему» про скрытые, normalizeHiddenNews",
+      "op": "edit",
+      "match": "  topic: string;\n  score: number;\n  reasons: string[];\n}\n\nexport interface RankOptions {\n  interests: readonly string[];\n  likedIds: readonly string[];\n  onlyMine: boolean;\n}",
+      "replace": "  topic: string;\n  score: number;\n  hidden: boolean;\n  reasons: string[];\n}\n\nexport interface RankOptions {\n  interests: readonly string[];\n  hiddenIds: readonly string[];\n  onlyMine: boolean;\n}"
+    },
+    {
+      "file": "src/domain/news.ts",
+      "description": "Домен: HIDE_STEP, topicHidden, вес темы не ниже 0, hidden в RankedNews, «почему» про скрытые, normalizeHiddenNews",
+      "op": "edit",
+      "match": "}\n\nexport function topicLikes(items: readonly NewsItem[], likedIds: readonly string[]): Record<string, number> {\n  const liked = new Set(likedIds);\n  const likes: Record<string, number> = {};\n  for (const item of items) {\n    if (!liked.has(item.id)) continue;\n    for (const tag of item.tags) likes[tag] = (likes[tag] ?? 0) + LIKE_STEP;\n  }\n  return likes;\n}\n\nfunction tagWeight(tag: string, interests: readonly string[], likes: Record<string, number>): number {\n  return (interests.includes(tag) ? INTEREST_BONUS : 0) + (likes[tag] ?? 0);\n}\n\nexport function cardTopic(item: NewsItem, interests: readonly string[], likes: Record<string, number>): string {\n  let best = item.tags[0] ?? '';\n  let bestWeight = -1;\n  for (const tag of item.tags) {\n    const weight = tagWeight(tag, interests, likes);\n    if (weight > bestWeight) {\n      best = tag;",
+      "replace": "}\n\nexport function topicHidden(items: readonly NewsItem[], hiddenIds: readonly string[]): Record<string, number> {\n  const hidden = new Set(hiddenIds);\n  const counts: Record<string, number> = {};\n  for (const item of items) {\n    if (!hidden.has(item.id)) continue;\n    for (const tag of item.tags) counts[tag] = (counts[tag] ?? 0) + 1;\n  }\n  return counts;\n}\n\nfunction tagWeight(tag: string, interests: readonly string[], counts: Record<string, number>): number {\n  return Math.max(0, (interests.includes(tag) ? INTEREST_BONUS : 0) - (counts[tag] ?? 0) * HIDE_STEP);\n}\n\nexport function cardTopic(item: NewsItem, interests: readonly string[], counts: Record<string, number>): string {\n  let best = item.tags[0] ?? '';\n  let bestWeight = -1;\n  for (const tag of item.tags) {\n    const weight = tagWeight(tag, interests, counts);\n    if (weight > bestWeight) {\n      best = tag;"
+    },
+    {
+      "file": "src/domain/news.ts",
+      "description": "Домен: HIDE_STEP, topicHidden, вес темы не ниже 0, hidden в RankedNews, «почему» про скрытые, normalizeHiddenNews",
+      "op": "edit",
+      "match": "}\n\nfunction explain(item: NewsItem, topic: string, interests: readonly string[], likes: Record<string, number>): string[] {\n  const reasons: string[] = [];\n  if (interests.length === 0) {",
+      "replace": "}\n\nfunction explain(item: NewsItem, topic: string, interests: readonly string[], counts: Record<string, number>): string[] {\n  const reasons: string[] = [];\n  if (interests.length === 0) {"
+    },
+    {
+      "file": "src/domain/news.ts",
+      "description": "Домен: HIDE_STEP, topicHidden, вес темы не ниже 0, hidden в RankedNews, «почему» про скрытые, normalizeHiddenNews",
+      "op": "edit",
+      "match": "    reasons.push(`Тема «${topic}» не входит в ваши интересы.${other ? ' Другая тема новости есть в ваших интересах.' : ''}`);\n  }\n  if ((likes[topic] ?? 0) > 0) {\n    reasons.push(`Повлияли отметки «интересно» по теме: ${topic} (${likes[topic]}).`);\n  }\n  return reasons;\n}\n\nexport function rankNews(items: readonly NewsItem[], options: RankOptions): RankedNews[] {\n  const likes = topicLikes(items, options.likedIds);\n  const entries = items\n    .filter((item) => !options.onlyMine || item.tags.some((t) => options.interests.includes(t)))\n    .map((item) => {\n      const topic = cardTopic(item, options.interests, likes);\n      return {\n        item,\n        topic,\n        score: item.tags.reduce((sum, tag) => sum + tagWeight(tag, options.interests, likes), 0),\n        reasons: explain(item, topic, options.interests, likes),\n      };\n    });",
+      "replace": "    reasons.push(`Тема «${topic}» не входит в ваши интересы.${other ? ' Другая тема новости есть в ваших интересах.' : ''}`);\n  }\n  if ((counts[topic] ?? 0) > 0) {\n    reasons.push(`Тема «${topic}» понижена: скрыто новостей по теме — ${counts[topic]}.`);\n  }\n  return reasons;\n}\n\nexport function rankNews(items: readonly NewsItem[], options: RankOptions): RankedNews[] {\n  const counts = topicHidden(items, options.hiddenIds);\n  const hidden = new Set(options.hiddenIds);\n  const entries = items\n    .filter((item) => !options.onlyMine || item.tags.some((t) => options.interests.includes(t)))\n    .map((item) => {\n      const topic = cardTopic(item, options.interests, counts);\n      return {\n        item,\n        topic,\n        score: item.tags.reduce((sum, tag) => sum + tagWeight(tag, options.interests, counts), 0),\n        hidden: hidden.has(item.id),\n        reasons: explain(item, topic, options.interests, counts),\n      };\n    });"
+    },
+    {
+      "file": "src/domain/news.ts",
+      "description": "Домен: HIDE_STEP, topicHidden, вес темы не ниже 0, hidden в RankedNews, «почему» про скрытые, normalizeHiddenNews",
+      "op": "edit",
+      "match": "}\n\nexport function normalizeLikedNews(raw: unknown): string[] {\n  if (!Array.isArray(raw)) return [];\n  const seen = new Set<string>();",
+      "replace": "}\n\nexport function normalizeHiddenNews(raw: unknown): string[] {\n  if (!Array.isArray(raw)) return [];\n  const seen = new Set<string>();"
+    },
+    {
+      "file": "src/domain/news.ts",
+      "description": "Домен: HIDE_STEP, topicHidden, вес темы не ниже 0, hidden в RankedNews, «почему» про скрытые, normalizeHiddenNews",
+      "op": "edit",
+      "match": "    seen.add(value);\n    result.push(value);\n    if (result.length >= MAX_LIKED) break;\n  }\n  return result;",
+      "replace": "    seen.add(value);\n    result.push(value);\n    if (result.length >= MAX_HIDDEN) break;\n  }\n  return result;"
+    },
+    {
+      "file": "src/state/storage.ts",
+      "description": "AppState.hiddenNews вместо likedNews",
+      "op": "edit",
+      "match": "  marks: Mark[];\n  spreads?: Spread[];\n  likedNews?: string[];\n}\n",
+      "replace": "  marks: Mark[];\n  spreads?: Spread[];\n  hiddenNews?: string[];\n}\n"
+    },
+    {
+      "file": "src/state/localStorageStorage.ts",
+      "description": "Загрузка: нормализация hiddenNews, старое likedNews игнорируется и не попадает в состояние",
+      "op": "edit",
+      "match": "import { isValidDate } from '../domain/dates';\nimport { normalizeLikedNews } from '../domain/news';\nimport { normalizeSpreads } from '../domain/tarot';\nimport { emptyState, type AppState, type StoragePort } from './storage';",
+      "replace": "import { isValidDate } from '../domain/dates';\nimport { normalizeHiddenNews } from '../domain/news';\nimport { normalizeSpreads } from '../domain/tarot';\nimport { emptyState, type AppState, type StoragePort } from './storage';"
+    },
+    {
+      "file": "src/state/localStorageStorage.ts",
+      "description": "Загрузка: нормализация hiddenNews, старое likedNews игнорируется и не попадает в состояние",
+      "op": "edit",
+      "match": "      const parsed: unknown = JSON.parse(raw);\n      if (!isObject(parsed) || parsed.version !== FORMAT_VERSION || !isAppState(parsed.state)) return emptyState();\n      const { spreads: rawSpreads, likedNews: rawLiked, ...rest } = parsed.state;\n      const spreads = normalizeSpreads(rawSpreads);\n      const likedNews = normalizeLikedNews(rawLiked);\n      return { ...rest, ...(spreads.length ? { spreads } : {}), ...(likedNews.length ? { likedNews } : {}) };\n    } catch {\n      return emptyState();",
+      "replace": "      const parsed: unknown = JSON.parse(raw);\n      if (!isObject(parsed) || parsed.version !== FORMAT_VERSION || !isAppState(parsed.state)) return emptyState();\n      const { spreads: rawSpreads, hiddenNews: rawHidden, likedNews: _legacyLikes, ...rest } = parsed.state as AppState & {\n        likedNews?: unknown;\n      };\n      const spreads = normalizeSpreads(rawSpreads);\n      const hiddenNews = normalizeHiddenNews(rawHidden);\n      return { ...rest, ...(spreads.length ? { spreads } : {}), ...(hiddenNews.length ? { hiddenNews } : {}) };\n    } catch {\n      return emptyState();"
+    },
+    {
+      "file": "src/state/store.ts",
+      "description": "Store: hideNews, restoreNews, resetAdaptation (вместо likeNews)",
+      "op": "edit",
+      "match": "import { fail, ok, type Result } from '../domain/errors';\nimport { canMark, validateTitle, type Habit, type Schedule } from '../domain/habits';\nimport { validateBirthDate, validateInterests } from '../domain/profile';\nimport { canRoll, drawRoll, findSpread, withRoll } from '../domain/tarot';",
+      "replace": "import { fail, ok, type Result } from '../domain/errors';\nimport { canMark, validateTitle, type Habit, type Schedule } from '../domain/habits';\nimport { MAX_HIDDEN } from '../domain/news';\nimport { validateBirthDate, validateInterests } from '../domain/profile';\nimport { canRoll, drawRoll, findSpread, withRoll } from '../domain/tarot';"
+    },
+    {
+      "file": "src/state/store.ts",
+      "description": "Store: hideNews, restoreNews, resetAdaptation (вместо likeNews)",
+      "op": "edit",
+      "match": "  selectMonth(year: number, month: number): void;\n  rollTarot(day: LocalDate): Result<number>;\n  likeNews(newsId: string): void;\n  resetAdaptation(): boolean;\n}",
+      "replace": "  selectMonth(year: number, month: number): void;\n  rollTarot(day: LocalDate): Result<number>;\n  hideNews(newsId: string): void;\n  restoreNews(newsId: string): void;\n  resetAdaptation(): boolean;\n}"
+    },
+    {
+      "file": "src/state/store.ts",
+      "description": "Store: hideNews, restoreNews, resetAdaptation (вместо likeNews)",
+      "op": "edit",
+      "match": "    },\n\n    likeNews(newsId) {\n      if (!newsId || state.likedNews?.includes(newsId)) return;\n      commit({ ...state, likedNews: [...(state.likedNews ?? []), newsId] });\n    },\n\n    resetAdaptation() {\n      if (!state.likedNews?.length) return false;\n      const { likedNews: _removed, ...rest } = state;\n      commit(rest);\n      return true;",
+      "replace": "    },\n\n    hideNews(newsId) {\n      const hidden = state.hiddenNews ?? [];\n      if (!newsId || hidden.includes(newsId) || hidden.length >= MAX_HIDDEN) return;\n      commit({ ...state, hiddenNews: [...hidden, newsId] });\n    },\n\n    restoreNews(newsId) {\n      const hidden = state.hiddenNews ?? [];\n      if (!hidden.includes(newsId)) return;\n      const left = hidden.filter((id) => id !== newsId);\n      const { hiddenNews: _removed, ...rest } = state;\n      commit(left.length ? { ...rest, hiddenNews: left } : rest);\n    },\n\n    resetAdaptation() {\n      if (!state.hiddenNews?.length) return false;\n      const { hiddenNews: _removed, ...rest } = state;\n      commit(rest);\n      return true;"
+    },
+    {
+      "file": "src/domain/news.test.ts",
+      "description": "Тесты домена под скрытие и нижний предел 0",
+      "op": "edit",
+      "match": "import { describe, expect, it } from 'vitest';\nimport {\n  INTEREST_BONUS,\n  newsTileState,\n  normalizeLikedNews,\n  rankNews,\n  topicLikes,\n  type NewsItem,\n  type RankOptions,",
+      "replace": "import { describe, expect, it } from 'vitest';\nimport {\n  HIDE_STEP,\n  INTEREST_BONUS,\n  newsTileState,\n  normalizeHiddenNews,\n  rankNews,\n  topicHidden,\n  type NewsItem,\n  type RankOptions,"
+    },
+    {
+      "file": "src/domain/news.test.ts",
+      "description": "Тесты домена под скрытие и нижний предел 0",
+      "op": "edit",
+      "match": "];\n\nconst opts = (over: Partial<RankOptions> = {}): RankOptions => ({ interests: [], likedIds: [], onlyMine: false, ...over });\nconst ids = (o: RankOptions) => rankNews(items, o).map((r) => r.item.id);\n",
+      "replace": "];\n\nconst opts = (over: Partial<RankOptions> = {}): RankOptions => ({ interests: [], hiddenIds: [], onlyMine: false, ...over });\nconst ids = (o: RankOptions) => rankNews(items, o).map((r) => r.item.id);\n"
+    },
+    {
+      "file": "src/domain/news.test.ts",
+      "description": "Тесты домена под скрытие и нижний предел 0",
+      "op": "edit",
+      "match": "});\n\ndescribe('adaptation by likes (E1-FR9, E1-FR10)', () => {\n  it('AC-1: a like raises the topic and moves its news up', () => {\n    expect(ids(opts())).toEqual(['b', 'c', 'a', 'd']);\n    expect(ids(opts({ likedIds: ['a'] }))).toEqual(['a', 'd', 'b', 'c']);\n  });\n  it('AC-2: reasons mention the like effect only for the liked topic', () => {\n    const ranked = rankNews(items, opts({ likedIds: ['a'] }));\n    expect(ranked.find((r) => r.item.id === 'd')?.reasons.join(' ')).toMatch(/отметки «интересно»/);\n    expect(ranked.find((r) => r.item.id === 'b')?.reasons.join(' ')).not.toMatch(/отметки «интересно»/);\n  });\n  it('AC-3: topics with more likes are above topics with fewer', () => {\n    const more = [...items, item('e', '2026-12-01', 'спорт'), item('f', '2026-12-02', 'спорт')];\n    const order = rankNews(more, opts({ likedIds: ['a', 'e', 'f'] })).map((r) => r.item.id);\n    expect(order.indexOf('b')).toBeLessThan(order.indexOf('a'));\n  });\n  it('a like on one tag of a multi-tag news raises every tag of it', () => {\n    expect(topicLikes(items, ['c'])).toEqual({ политика: 1, экономика: 1 });\n  });\n  it('unknown liked ids are ignored in weights', () => {\n    expect(ids(opts({ likedIds: ['zzz'] }))).toEqual(ids(opts()));\n  });\n  it('FR10 AC-1/2: empty liked list restores interests-only order without like reasons', () => {\n    const before = rankNews(items, opts({ interests: ['наука'], likedIds: ['b', 'b2'] }));\n    const after = rankNews(items, opts({ interests: ['наука'] }));\n    expect(before.find((r) => r.item.id === 'b')?.reasons.join(' ')).toMatch(/отметки/);\n    expect(after.map((r) => r.reasons.join(' ')).join(' ')).not.toMatch(/отметки/);\n    expect(after.map((r) => r.item.id)).toEqual(['a', 'd', 'b', 'c']);\n  });\n  it('an interest outweighs one like but not four', () => {\n    expect(INTEREST_BONUS).toBe(3);\n    expect(ids(opts({ interests: ['наука'], likedIds: ['b'] }))[0]).toBe('a');\n  });\n});",
+      "replace": "});\n\ndescribe('adaptation by hidden news (E1-FR12, E1-FR13)', () => {\n  const sci = [...items, item('e', '2026-12-08', 'наука')];\n  const order = (o: RankOptions, list = sci) => rankNews(list, o).map((r) => r.item.id);\n\n  it('FR12 AC-2: hiding lowers the topic below the others and marks the entry hidden', () => {\n    const base = opts({ interests: ['наука', 'спорт'] });\n    expect(order(base)).toEqual(['b', 'a', 'd', 'e', 'c']);\n    const hiddenB = rankNews(sci, { ...base, hiddenIds: ['b'] });\n    expect(hiddenB.map((r) => r.item.id)).toEqual(['a', 'd', 'e', 'b', 'c']);\n    expect(hiddenB.find((r) => r.item.id === 'b')?.hidden).toBe(true);\n    expect(hiddenB.find((r) => r.item.id === 'a')?.hidden).toBe(false);\n  });\n  it('FR12 AC-3: restoring brings back the previous order', () => {\n    const base = opts({ interests: ['наука'] });\n    const hidden = order({ ...base, hiddenIds: ['a'] });\n    expect(hidden).toEqual(order(base));\n    expect(order({ ...base, hiddenIds: [] })).toEqual(order(base));\n  });\n  it('FR12 AC-4: reasons of the lowered topic name the hidden news', () => {\n    const ranked = rankNews(sci, opts({ interests: ['наука'], hiddenIds: ['a'] }));\n    expect(ranked.find((r) => r.item.id === 'e')?.reasons.join(' ')).toMatch(/скрыто новостей по теме — 1/);\n    expect(ranked.find((r) => r.item.id === 'e')?.reasons.join(' ')).toContain('понижена');\n    expect(ranked.find((r) => r.item.id === 'b')?.reasons.join(' ')).not.toMatch(/скрыто/);\n  });\n  it('FR12 AC-5: weight never goes below 0, a topic outside interests keeps its order', () => {\n    const many = [item('s1', '2026-12-01', 'спорт'), item('s2', '2026-12-02', 'спорт'), item('s3', '2026-12-03', 'спорт'), item('s4', '2026-12-04', 'спорт'), item('s5', '2026-12-05', 'спорт'), item('p', '2026-12-06', 'политика')];\n    const base = opts({ interests: ['спорт'] });\n    const three = rankNews(many, { ...base, hiddenIds: ['s1', 's2', 's3'] }).map((r) => r.score);\n    const five = rankNews(many, { ...base, hiddenIds: ['s1', 's2', 's3', 's4', 's5'] }).map((r) => r.score);\n    expect(Math.min(...five)).toBe(0);\n    expect(three.some((x) => x === 0)).toBe(true);\n    expect(five.every((x) => x >= 0)).toBe(true);\n    expect(order(opts({ hiddenIds: ['b'] }), items)).toEqual(order(opts(), items));\n  });\n  it('FR12 AC-6: a topic with more hidden news is below a topic with fewer', () => {\n    const list = [item('x1', '2026-12-01', 'наука'), item('x2', '2026-12-02', 'наука'), item('y1', '2026-12-03', 'спорт'), item('y2', '2026-12-04', 'спорт')];\n    const out = order(opts({ interests: ['наука', 'спорт'], hiddenIds: ['x1', 'x2', 'y1'] }), list);\n    expect(out.indexOf('y2')).toBeLessThan(out.indexOf('x1'));\n  });\n  it('a hidden multi-tag news lowers every tag of it', () => {\n    expect(topicHidden(items, ['c'])).toEqual({ политика: 1, экономика: 1 });\n  });\n  it('unknown hidden ids are ignored in weights', () => {\n    expect(order(opts({ hiddenIds: ['zzz'] }), items)).toEqual(order(opts(), items));\n  });\n  it('FR13 AC-1/2: empty hidden list restores interests-only order without hidden reasons', () => {\n    const before = rankNews(sci, opts({ interests: ['наука'], hiddenIds: ['a', 'd'] }));\n    const after = rankNews(sci, opts({ interests: ['наука'] }));\n    expect(before.map((r) => r.reasons.join(' ')).join(' ')).toMatch(/скрыто новостей/);\n    expect(after.map((r) => r.reasons.join(' ')).join(' ')).not.toMatch(/скрыто/);\n    expect(after.map((r) => r.item.id)).toEqual(['a', 'd', 'e', 'b', 'c']);\n  });\n  it('interest bonus is 3 and the step is 1', () => {\n    expect(INTEREST_BONUS).toBe(3);\n    expect(HIDE_STEP).toBe(1);\n  });\n});"
+    },
+    {
+      "file": "src/domain/news.test.ts",
+      "description": "Тесты домена под скрытие и нижний предел 0",
+      "op": "edit",
+      "match": "});\n\ndescribe('normalizeLikedNews (ADR-002 amendment 2)', () => {\n  it('keeps valid unique strings only', () => {\n    expect(normalizeLikedNews(['a', 'a', '', 5, null, 'b', 'x'.repeat(201)])).toEqual(['a', 'b']);\n  });\n  it('returns an empty list for non-arrays and caps the length', () => {\n    expect(normalizeLikedNews(undefined)).toEqual([]);\n    expect(normalizeLikedNews({})).toEqual([]);\n    expect(normalizeLikedNews(Array.from({ length: 600 }, (_, i) => `n${i}`))).toHaveLength(500);\n  });\n});",
+      "replace": "});\n\ndescribe('normalizeHiddenNews (ADR-002 amendment 3)', () => {\n  it('keeps valid unique strings only', () => {\n    expect(normalizeHiddenNews(['a', 'a', '', 5, null, 'b', 'x'.repeat(201)])).toEqual(['a', 'b']);\n  });\n  it('returns an empty list for non-arrays and caps the length', () => {\n    expect(normalizeHiddenNews(undefined)).toEqual([]);\n    expect(normalizeHiddenNews({})).toEqual([]);\n    expect(normalizeHiddenNews(Array.from({ length: 600 }, (_, i) => `n${i}`))).toHaveLength(500);\n  });\n});"
+    },
+    {
+      "file": "src/state/newsStore.test.ts",
+      "description": "Тесты store и хранения скрытых новостей, старое likedNews",
+      "op": "edit",
+      "match": "  createStore({ clock: new FixedClock('2026-12-13'), storage: new LocalStorageStorage(kv) });\n\ndescribe('store.likeNews / resetAdaptation', () => {\n  it('records a like once per news and notifies', () => {\n    const store = boot(new FakeKv());\n    let calls = 0;\n    store.subscribe(() => (calls += 1));\n    store.likeNews('n1');\n    store.likeNews('n1');\n    store.likeNews('');\n    expect(store.getView().state.likedNews).toEqual(['n1']);\n    expect(calls).toBe(1);\n  });\n  it('reset removes likes only, keeps profile, habits and spreads (FR10 AC-1, AC-2)', () => {\n    const store = boot(new FakeKv());\n    store.saveProfile('1990-05-15', ['наука']);\n    store.createHabit('Бег', 'daily');\n    store.likeNews('n1');\n    expect(store.resetAdaptation()).toBe(true);\n    const { state } = store.getView();\n    expect(state.likedNews).toBeUndefined();\n    expect(state.profile?.interests).toEqual(['наука']);\n    expect(state.habits).toHaveLength(1);\n  });\n  it('reset with nothing to reset reports false and changes nothing (FR10 AC-3)', () => {\n    const store = boot(new FakeKv());\n    let calls = 0;",
+      "replace": "  createStore({ clock: new FixedClock('2026-12-13'), storage: new LocalStorageStorage(kv) });\n\ndescribe('store.hideNews / restoreNews / resetAdaptation', () => {\n  it('hides a news once and notifies (FR12 AC-2)', () => {\n    const store = boot(new FakeKv());\n    let calls = 0;\n    store.subscribe(() => (calls += 1));\n    store.hideNews('n1');\n    store.hideNews('n1');\n    store.hideNews('');\n    expect(store.getView().state.hiddenNews).toEqual(['n1']);\n    expect(calls).toBe(1);\n  });\n  it('restore returns the news and drops the empty list (FR12 AC-3)', () => {\n    const store = boot(new FakeKv());\n    store.hideNews('n1');\n    store.hideNews('n2');\n    store.restoreNews('n1');\n    expect(store.getView().state.hiddenNews).toEqual(['n2']);\n    store.restoreNews('n2');\n    store.restoreNews('n2');\n    expect(store.getView().state.hiddenNews).toBeUndefined();\n  });\n  it('reset removes hidden news only, keeps profile, habits and spreads (FR13 AC-1, AC-2)', () => {\n    const store = boot(new FakeKv());\n    store.saveProfile('1990-05-15', ['наука']);\n    store.createHabit('Бег', 'daily');\n    store.hideNews('n1');\n    expect(store.resetAdaptation()).toBe(true);\n    const { state } = store.getView();\n    expect(state.hiddenNews).toBeUndefined();\n    expect(state.profile?.interests).toEqual(['наука']);\n    expect(state.habits).toHaveLength(1);\n  });\n  it('reset with nothing to reset reports false and changes nothing (FR13 AC-3)', () => {\n    const store = boot(new FakeKv());\n    let calls = 0;"
+    },
+    {
+      "file": "src/state/newsStore.test.ts",
+      "description": "Тесты store и хранения скрытых новостей, старое likedNews",
+      "op": "edit",
+      "match": "});\n\ndescribe('likes survive a reload (ADR-002 amendment 2)', () => {\n  it('restores likes and a reset persists too', () => {\n    const kv = new FakeKv();\n    const first = boot(kv);\n    first.likeNews('n1');\n    first.likeNews('n2');\n    expect(boot(kv).getView().state.likedNews).toEqual(['n1', 'n2']);\n    boot(kv).resetAdaptation();\n    expect(boot(kv).getView().state.likedNews).toBeUndefined();\n  });\n  it('drops broken likes but keeps the rest; old data without likes loads unchanged', () => {\n    const kv = new FakeKv();\n    kv.data.set(\n      STORAGE_KEY,\n      JSON.stringify({ version: 1, state: { habits: [], marks: [], likedNews: ['a', 5, 'a', ''] } }),\n    );\n    expect(boot(kv).getView().state.likedNews).toEqual(['a']);\n    kv.data.set(STORAGE_KEY, JSON.stringify({ version: 1, state: { habits: [], marks: [] } }));\n    expect(boot(kv).getView().state).toEqual({ habits: [], marks: [] });\n  });\n});",
+      "replace": "});\n\ndescribe('hidden news survive a reload (ADR-002 amendment 3)', () => {\n  it('restores hidden news; restore and reset persist too (FR12 AC-7, FR13 AC-4)', () => {\n    const kv = new FakeKv();\n    const first = boot(kv);\n    first.hideNews('n1');\n    first.hideNews('n2');\n    expect(boot(kv).getView().state.hiddenNews).toEqual(['n1', 'n2']);\n    boot(kv).restoreNews('n1');\n    expect(boot(kv).getView().state.hiddenNews).toEqual(['n2']);\n    boot(kv).resetAdaptation();\n    expect(boot(kv).getView().state.hiddenNews).toBeUndefined();\n  });\n  it('drops broken entries but keeps the rest; old data without the field loads unchanged', () => {\n    const kv = new FakeKv();\n    kv.data.set(\n      STORAGE_KEY,\n      JSON.stringify({ version: 1, state: { habits: [], marks: [], hiddenNews: ['a', 5, 'a', ''] } }),\n    );\n    expect(boot(kv).getView().state.hiddenNews).toEqual(['a']);\n    kv.data.set(STORAGE_KEY, JSON.stringify({ version: 1, state: { habits: [], marks: [] } }));\n    expect(boot(kv).getView().state).toEqual({ habits: [], marks: [] });\n  });\n  it('ignores legacy likedNews without error and drops it on the next save (ADR-002 rule 19)', () => {\n    const kv = new FakeKv();\n    kv.data.set(\n      STORAGE_KEY,\n      JSON.stringify({ version: 1, state: { habits: [], marks: [], profile: { birthDate: '1990-05-15', interests: ['наука'] }, likedNews: ['a', 'b'] } }),\n    );\n    const store = boot(kv);\n    const { state } = store.getView();\n    expect(state).toEqual({ habits: [], marks: [], profile: { birthDate: '1990-05-15', interests: ['наука'] } });\n    store.hideNews('n1');\n    expect(JSON.parse(kv.data.get(STORAGE_KEY)!).state.likedNews).toBeUndefined();\n  });\n});"
+    }
+  ],
+  "acceptanceChecks": [
+    {
+      "type": "contains",
+      "file": "src/domain/news.ts",
+      "contains": "HIDE_STEP = 1"
+    },
+    {
+      "type": "contains",
+      "file": "src/domain/news.ts",
+      "contains": "INTEREST_BONUS = 3"
+    },
+    {
+      "type": "contains",
+      "file": "src/domain/news.ts",
+      "contains": "Math.max(0,"
+    },
+    {
+      "type": "contains",
+      "file": "src/state/store.ts",
+      "contains": "restoreNews"
+    },
+    {
+      "type": "contains",
+      "file": "src/state/storage.ts",
+      "contains": "hiddenNews?: string[]"
+    },
+    {
+      "type": "npm-test"
+    }
+  ],
+  "features": [
+    {
+      "id": "FEAT-ADAPT-CORE",
+      "title": "Основа: hiddenNews, hideNews/restoreNews/resetAdaptation, вес не ниже 0",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-STYLE-BASE",
+      "title": "Основа стиля: токены, иерархия, стили интерактивных элементов",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-ADAPT-PERSIST",
+      "title": "Сохранение скрытых новостей (CR-016, ADR-002 поправка 3)",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-STYLE-SCREENS",
+      "title": "Профиль, привычки, день, календарь, гороскоп, Таро в новом стиле",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-NEWS-CARD",
+      "title": "Карточка новости, вкладки, лента по интересам и «почему»",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-NOT-INTERESTED",
+      "title": "«Не интересно», заглушка, «Отменить», «почему» про скрытые",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-ADAPT-RESET",
+      "title": "Сброс адаптации и случай «нечего сбрасывать»",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-README",
+      "title": "README: сигналы, веса, шаг, предел 0, внешние сервисы",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-ACCEPT",
+      "title": "Приёмка: 16 AC, регрессия FR1–FR7, 375/768/1280 px",
+      "readyForDev": true
+    }
+  ],
+  "design": {
+    "title": "Редизайн и «Не интересно»: скрытие новостей, вес не ниже 0, сохранение",
+    "decision": "ADR-001 и ADR-002 (поправка 3: AppState.hiddenNews вместо likedNews, likedNews игнорируется, версия формата 1)",
+    "machineRequirements": [
+      "src/domain/news.ts",
+      "src/state/storage.ts",
+      "src/state/localStorageStorage.ts",
+      "src/state/store.ts",
+      "src/domain/news.test.ts",
+      "src/state/newsStore.test.ts"
+    ],
+    "contextInScope": [
+      "E1-FR11",
+      "E1-FR12",
+      "E1-FR13",
+      "E1-NFR2",
+      "E1-BR2",
+      "E1-BR3"
+    ],
+    "outOfScope": [
+      "живой API и ИИ-агент",
+      "положительный сигнал «Интересно» и перенос старых отметок",
+      "«Стереть все данные» и остаток CR-007",
+      "отрицательные веса тем"
+    ],
+    "changeIntent": "Домен, store, хранение и тесты по каркасу; стили, плитки UI, README и приёмочные тесты пишет Developer; три его файла (newsTile.ts, acceptance/news.test.ts, content/news.test.ts) не компилируются до правки"
+  },
+  "requiredMachineFiles": [
+    "src/domain/news.ts",
+    "src/state/storage.ts",
+    "src/state/localStorageStorage.ts",
+    "src/state/store.ts",
+    "src/domain/news.test.ts",
+    "src/state/newsStore.test.ts"
+  ],
+  "verificationPolicy": {
+    "requireTests": true,
+    "requireBuild": false,
+    "requireLint": false
+  }
+}

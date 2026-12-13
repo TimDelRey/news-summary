@@ -4,8 +4,9 @@ type: br
 epic: E1
 kind: operative
 enforcement: hard
-status: batched
+status: baselined
 version: 1
+baseline: BL-20261213-2
 ---
 
 Отметка привычки всегда относится к выбранному дню; отметить можно сегодняшний или прошедший день, будущий — нельзя.

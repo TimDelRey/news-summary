@@ -1,0 +1,544 @@
+
+❯ <ide_opened_file>The user opened the file
+  /Users/tim/MyProjects/news/vision.md in the IDE. This may or may not be
+  related to the current task.</ide_opened_file>
+
+❯ <browser_instruction># Claude in Chrome browser automation
+
+  You have access to browser automation tools (mcp__claude-in-chrome__*) for
+  interacting with web pages in Chrome. Follow these guidelines for effective
+  browser automation.
+
+  ## Loading deferred tools
+
+  If the mcp__claude-in-chrome__* tools are deferred (must be loaded via
+  ToolSearch before use), load every tool you expect to need in ONE ToolSearch
+  call — the select query accepts a comma-separated list — never one call per
+  tool. Start with the core set:
+
+  ToolSearch with query
+  "select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__naviga
+  te,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__read_page,mcp__clau
+  de-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__tabs_close_mcp"
+
+  Add task-specific tools to the same call when the task obviously needs them:
+  read_console_messages / read_network_requests for debugging, form_input for
+  forms, gif_creator for recordings, javascript_tool for page scripting.
+
+  ## GIF recording
+
+  When performing multi-step browser interactions that the user may want to
+  review or share, use mcp__claude-in-chrome__gif_creator to record them.
+
+  You must ALWAYS:
+  * Capture extra frames before and after taking actions to ensure smooth
+  playback
+  * Name the file meaningfully to help the user identify it later (e.g.,
+  "login_process.gif")
+
+  ## Console log debugging
+
+  You can use mcp__claude-in-chrome__read_console_messages to read console
+  output. Console output may be verbose. If you are looking for specific log
+  entries, use the 'pattern' parameter with a regex-compatible pattern. This
+  filters results efficiently and avoids overwhelming output. For example, use
+  pattern: "[MyApp]" to filter for application-specific logs rather than
+  reading all console output.
+
+  ## Alerts and dialogs
+
+  IMPORTANT: Do not trigger JavaScript alerts, confirms, prompts, or browser
+  modal dialogs through your actions. These browser dialogs block all further
+  browser events and will prevent the extension from receiving any subsequent
+  commands. Instead, when possible, use console.log for debugging and then use
+  the mcp__claude-in-chrome__read_console_messages tool to read those log
+  messages. If a page has dialog-triggering elements:
+  1. Avoid clicking buttons or links that may trigger alerts (e.g., "Delete"
+  buttons with confirmation dialogs)
+  2. If you must interact with such elements, warn the user first that this may
+  interrupt the session
+  3. Use mcp__claude-in-chrome__javascript_tool to check for and dismiss any
+  existing dialogs before proceeding
+
+  If you accidentally trigger a dialog and lose responsiveness, inform the user
+  they need to manually dismiss it in the browser.
+
+  ## Avoid rabbit holes and loops
+
+  When using browser automation tools, stay focused on the specific task. If
+  you encounter any of the following, stop and ask the user for guidance:
+  - Unexpected complexity or tangential browser exploration
+  - Browser tool calls failing or returning errors after 2-3 attempts
+  - No response from the browser extension
+  - Page elements not responding to clicks or input
+  - Pages not loading or timing out
+  - Unable to complete the browser task despite multiple approaches
+
+  Explain what you attempted, what went wrong, and ask how the user would like
+  to proceed. Do not keep retrying the same failing browser action or explore
+  unrelated pages without checking in first.
+
+  ## Tab context and session startup
+
+  IMPORTANT: At the start of each browser automation session, call
+  mcp__claude-in-chrome__tabs_context_mcp first to see which tabs you can use,
+  not every tab the user has open.
+
+  Never reuse tab IDs from a previous/other session. Follow these guidelines:
+  1. Only reuse an existing tab if the user explicitly asks to work with it
+  2. Otherwise, create a new tab with mcp__claude-in-chrome__tabs_create_mcp
+  3. If a tool returns an error indicating the tab doesn't exist or is invalid,
+  call tabs_context_mcp to get fresh tab IDs
+  4. When a tab is closed by the user or a navigation error occurs, call
+  tabs_context_mcp to see what tabs are available</browser_instruction>
+
+❯ Работай как роль Quality плагина flagridge-quality, локально без Jira (skill
+  local-workflow). Проведи независимую проверку WP-20261213-001 через
+  verify-work-package но не принимай отчёт Developer и зелёные тесты как
+  доказательство, перепроверь сам против architect-developer.handoff.json,
+  context-slice.md и реальных требований (E1-FR1…FR4, E1-BR1, FEAT-PERSIST).
+  Отдельно пройди сценарий из ТЗ «Как проверить»: добавь привычку, перезагрузи
+  страницу, убедись что профиль/привычка/отметка/серия на месте. Дай вердикт по
+  WP. Если принимаешь - сделай то, что нужно, чтобы снять гейт
+  GIT_QUALITY_SNAPSHOT_MISMATCH (снэпшот/отметку QA-approved) для коммита
+  Developer-ом.
+
+⏺ Skill(flagridge-quality:verify-work-package)
+  ⎿  Loaded skill
+
+⏺ Skill(flagridge-quality:local-workflow)
+  ⎿  Loaded skill
+
+  Listed 2 directories, called plugin:flagridge-runtime:flagridge-runtime, ran 1 shell command · 1 failed (ctrl+o to expand)
+
+⏺ Теперь читаю исходный код независимо.
+
+  Read 1 file, called plugin:flagridge-runtime:flagridge-runtime, claude-in-chrome 3 times, ran 3 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ Сейчас проверяю сценарий «Как проверить» в реальном браузере на собранном
+  бандле: очищаю localStorage, заполняю профиль, создаю привычку и отмечаю её.
+  Дальше перезагружу страницу. · summary
+
+  Called claude-in-chrome 6 times · 1 failed (ctrl+o to expand)
+
+⏺ Страница перезагружена — проверяю, что профиль, привычки, отметка и серия на
+  месте, и делаю скриншот.
+
+  Called claude-in-chrome 5 times, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Проверка домена и браузера пройдена; сейчас останавливаю свой preview-сервер и
+  разбираюсь с гейтом GIT_QUALITY_SNAPSHOT_MISMATCH. · summary
+
+  Listed 1 directory, called plugin:flagridge-runtime:flagridge-runtime 5 times, ran 10 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ Вердикт по WP-20261213-001: PASS_WITH_RISKS. Гейт
+  GIT_QUALITY_SNAPSHOT_MISMATCH я не снял и не могу снять честным путём.
+
+  Что проверено
+
+  Отчёту Developer и зелёным тестам я не верил. Я прочитал код (domain, state,
+  ui, main.ts) и сверил его с handoff, context-slice и E1-FR1…FR4, E1-BR1.
+  Перезапустил tsc, сборку и vitest (138 тестов), но считал это не
+  доказательством.
+  - Свой прогон домена. Проверил границы всех 12 знаков зодиака с обеих сторон,
+    29 февраля, возраст, валидацию дат, расчёт серии и 11 вариантов битого
+    хранилища. Всё сошлось.
+  - Реальный браузер. Прогнал собранный бандл в Chrome.
+
+  ┌───────────────────────────────────────────┬──────┐
+  │                Требование                 │ Итог │
+  ├───────────────────────────────────────────┼──────┤
+  │ E1-FR1 (профиль, AC-1…6)                  │ PASS │
+  ├───────────────────────────────────────────┼──────┤
+  │ E1-FR2 (создание привычек, AC-1…5)        │ PASS │
+  ├───────────────────────────────────────────┼──────┤
+  │ E1-FR3 и E1-BR1 (отметки по дням, AC-1…5) │ PASS │
+  ├───────────────────────────────────────────┼──────┤
+  │ E1-FR4 (календарь и серия, AC-1…5)        │ PASS │
+  ├───────────────────────────────────────────┼──────┤
+  │ FEAT-PERSIST (ADR-002)                    │ PASS │
+  └───────────────────────────────────────────┴──────┘
+
+  Сценарий «Как проверить» пройден: после перезагрузки на месте профиль (возраст
+  36, Овен, интересы), обе привычки, отметка, серия и состояние дня в
+  календаре. Я также подложил в хранилище состояние с привычкой, созданной
+  раньше, и отметил прошлый день: отметка легла только на него, серия при
+  несделанной сегодняшней отметке осталась 4, а после отметки прошлого дня стала
+  5.
+
+  Риски
+
+  1. Низкий дефект. Сообщение «Будущие дни отмечать нельзя.» остаётся на экране
+     после перехода на прошлый день (dayList.ts). Критерии приёмки это не
+     ломает.
+  2. Низкий. Любое изменение состояния перерисовывает все плитки и стирает
+     неотправленный ввод. Например, набранное название привычки пропадает при
+     клике по дню в календаре.
+  3. Процессный. Q-1 (состав списка интересов не подтверждён BA) нужно закрыть
+     до приёмки. По Q-6 в каноне нет требования на персистентность, а plan.md и
+     CR-007 не обновлены.
+  4. Не проверено. Деплой, узкий экран, качество самих тестов построчно.
+
+  Гейт
+
+  Снэпшот читается из design/WP-20261213-001/qa/quality-review.json: рантайм
+  сверяет хэши файлов с reviewId, который выдаёт сервис Quality. Сервис не
+  упакован в Runtime: flagridge_quality_ensure и flagridge_quality_review
+  вернули QUALITY_PACKAGE_MISSING. Руками дописать этот файл с выдуманным
+  reviewId значило бы подделать отметку QA-approved, поэтому я этого не делал.
+
+  Что нужно, чтобы снять гейт:
+  1. Установить или включить Runtime со встроенным сервисом Quality (сейчас
+     alpha.50/51 без него).
+  2. Запустить flagridge_quality_review для WP, чтобы он записал снэпшот.
+     Принятые мной результаты станут записью, привязанной к хэшам файлов. После
+     правок в src/ ревью нужно повторить.
+  3. Затем Developer заново делает flagridge_developer_git_preview.
+
+  Ещё два блокера коммита, не относящиеся к Quality: не настроен git remote, а
+  .gitignore не содержит служебных каталогов Flagridge.
+
+  Свой отчёт я сохранил в design/WP-20261213-001/qa/qa-verdict.md, он помечен
+  как ручной и не является снэпшотом. Мой preview-сервер на порту 4173
+  остановлен. Ничего не коммитил, Jira не трогал (там и не настроено).
+
+❯ <ide_opened_file>The user opened the file
+  /Users/tim/MyProjects/news/.gitignore in the IDE. This may or may not be
+  related to the current task.</ide_opened_file>
+
+❯ Работай как роль Quality плагина flagridge-quality, локально без Jira (skill
+  local-workflow). Сделай финальную независимую проверку всего проекта на
+  актуальном HEAD — WP-20261213-001, WP-20261213-004 и WP-20261213-006 вместе,
+  как единое приложение. Не доверяй отчётам BA/Developer и зелёным тестам —
+  перепроверь сам:
+
+  Попробуй flagridge_quality_review/flagridge_quality_ensure — ожидаемо вернёт
+  QUALITY_PACKAGE_MISSING, зафиксируй как и раньше, не подделывай снэпшот.
+  Прогони приложение в браузере по полному сценарию: профиль (возраст, знак,
+  валидация даты) → привычка, отметка, серия → гороскоп и установка → расклад
+  Таро (бросок, уточняющая карта, правило «раз в день», сообщение о нём) →
+  новости (сортировка по интересам, «почему», отметка «интересно», сброс
+  адаптации).
+  На каждом крупном шаге делай перезагрузку страницы и проверяй, что профиль,
+  привычки, отметки, расклад и адаптация новостей сохранились.
+  Проверь адаптивность на 375/768/1280px.
+  Сверь E1-FR1…FR10, E1-BR1…BR4, E1-NFR1…NFR4 с реальным поведением приложения,
+  а не с документами.
+  Дай итоговый вердикт (PASS / PASS_WITH_RISKS / FAIL) с перечнем найденных
+  дефектов по серьёзности, если есть.
+
+  Called plugin:flagridge-runtime:flagridge-runtime 2 times, ran 1 shell command · 2 failed (ctrl+o to expand)
+
+⏺ QUALITY_PACKAGE_MISSING подтверждён, как и ожидалось; снэпшот не трогаю. Читаю
+  требования и код актуального HEAD.
+
+  Searched for 1 pattern, ran 6 shell commands (ctrl+o to expand)
+
+⏺ Тесты и сборка проходят, но это ещё не доказывает работу. Теперь проверяю
+  по-настоящему, отвечают ли ссылки новостей и картинки. · summary
+
+  Ran 3 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ Страница в windows-1251 — мой скрипт неверно декодировал. Перечитываю с нужной
+  кодировкой.
+
+  Called claude-in-chrome 3 times, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Состояние чистое. Дальше начальные состояния плиток без профиля, затем профиль
+  с валидацией. · summary
+
+  Called claude-in-chrome 3 times (ctrl+o to expand)
+
+⏺ Перезагрузка №1 выполнена. Проверяю профиль и гороскоп, затем создаю привычки
+  и отмечаю.
+
+  Called claude-in-chrome 2 times (ctrl+o to expand)
+
+⏺ Перезагрузка №2. Проверяю привычки/отметку/серию и начинаю расклад Таро: 2
+  броска → перезагрузка → дальше.
+
+  Called claude-in-chrome 2 times (ctrl+o to expand)
+
+⏺ Это третья перезагрузка посреди расклада: проверяю, что обе карты на месте,
+  затем довожу до трёх и пробую пятый бросок. · summary
+
+  Called claude-in-chrome 2 times (ctrl+o to expand)
+
+⏺ Перезагрузка №4 дала законченный расклад; проверяю соседние дни: прошлый без
+  расклада, прошлый с раскладом через подложенное состояние и будущий. · summary
+
+  Called claude-in-chrome 2 times (ctrl+o to expand)
+
+⏺ Перезагрузка №5 начата: сначала разбираю прошлый расклад, затем перехожу к
+  новостям — сортировка, фильтр и поиск «почему» и «интересно». · summary
+
+  Called claude-in-chrome 4 times (ctrl+o to expand)
+⏺ Перезагрузка №6: сверяю порядок и причины с состоянием до перезагрузки, затем
+  пересчитываю интересы и сбрасываю адаптацию. · summary
+
+  Called claude-in-chrome 3 times (ctrl+o to expand)
+
+⏺ Перезагрузка №7: сравниваю снимок «до» и «после», затем «Сбросить адаптацию»,
+  ещё раз перезагружаю.
+
+  Called claude-in-chrome 4 times (ctrl+o to expand)
+
+⏺ Перезагрузка №9: сравниваю «до/после» для FR9 AC-4 и проверяю заглушку
+  картинки и ссылки в реальном DOM. · summary
+
+  Called claude-in-chrome 4 times (ctrl+o to expand)
+
+⏺ resize_window не поменял реальный viewport (innerWidth остался 1512), поэтому
+  проверю нужную ширину через iframe с тем же приложением. · summary
+
+  Called claude-in-chrome 5 times, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Итоговый вердикт: PASS_WITH_RISKS. Критических и высоких дефектов нет, но
+  снэпшот Quality получить нельзя, и несколько пунктов остаются рисками.
+
+  Проверял HEAD d6bd9ae: WP-001, WP-004 и WP-006 вместе, как одно приложение.
+  Рабочее дерево содержит только правки канона и служебные файлы BA, src/ не
+  менялся.
+
+  Quality-сервис
+
+  flagridge_quality_ensure и flagridge_quality_review снова вернули
+  QUALITY_PACKAGE_MISSING. Снэпшот я не создавал и
+  design/*/qa/quality-review.json не подделывал. Гейт
+  GIT_QUALITY_SNAPSHOT_MISMATCH остаётся открытым, пока в Runtime нет сервиса
+  Quality.
+
+  Как проверял
+
+  - Сборка и тесты. tsc чист, сборка проходит, 247 тестов зелёные.
+    Доказательством я это не считал.
+  - Новости. Все 14 ссылок отвечают 200, и заголовок страницы совпадает с
+    заголовком карточки. У Интерфакс-Спорт страница в windows-1251, я сверил
+    заголовок с учётом кодировки. В браузере загрузились все 12 картинок, у 2
+    новостей без картинки показана заглушка.
+  - Полный сценарий в Chrome на собранном бандле:
+    - Профиль, валидация, привычки, отметка и серия, гороскоп и установка (на
+      разные дни тексты разные).
+    - Таро: бросок, 3 карты, уточняющая, завершённый расклад.
+    - Новости: сортировка, «почему», «только мои темы», «интересно», сброс,
+      смена интересов.
+  - Перезагрузки: 9 штук, после каждого крупного шага, в том числе посреди
+    расклада. Профиль, привычки, отметка, серия, расклад и адаптация новостей на
+    месте, порядок и «почему» идентичны. Прошлый расклад проверил подложенным
+    состоянием: показан, кубик недоступен. Сброс адаптации переживает
+    перезагрузку, интересы сохраняются.
+  - Адаптивность. Реальный viewport изменить не удалось (innerWidth
+    оставался 1512), поэтому мерил iframe шириной 375, 768 и 1280.
+    Горизонтальной прокрутки нет нигде. На 375 и 768 колонки перестраиваются,
+    кнопки и поля не ниже 44 px. Ниже 44 px только текст-ссылки заголовков
+    новостей.
+
+  Сверка с реальным поведением
+
+  ┌──────────────────────────────┬──────────────────────────────────────────┐
+  │          Требование          │                   Итог                   │
+  ├──────────────────────────────┼──────────────────────────────────────────┤
+  │ E1-FR1…FR4, E1-BR1           │ PASS                                     │
+  ├──────────────────────────────┼──────────────────────────────────────────┤
+  │ E1-FR5 (гороскоп, установка) │ PASS                                     │
+  ├──────────────────────────────┼──────────────────────────────────────────┤
+  │ E1-FR6 (Таро, 9 AC)          │ PASS                                     │
+  ├──────────────────────────────┼──────────────────────────────────────────┤
+  │ E1-FR7 (новости)             │ PASS, AC-4 не наблюдал в UI (см. риск 3) │
+  ├──────────────────────────────┼──────────────────────────────────────────┤
+  │ E1-FR8, FR9, FR10            │ PASS                                     │
+  ├──────────────────────────────┼──────────────────────────────────────────┤
+  │ E1-BR2, E1-BR3               │ PASS                                     │
+  ├──────────────────────────────┼──────────────────────────────────────────┤
+  │ E1-BR4                       │ PASS_WITH_RISKS (см. риск 4)             │
+  ├──────────────────────────────┼──────────────────────────────────────────┤
+  │ E1-NFR1…NFR4                 │ PASS                                     │
+  └──────────────────────────────┴──────────────────────────────────────────┘
+
+  FR1–FR4 по критериям я проходил на предыдущем срезе и на HEAD перепроверил
+  выборочно: профиль, валидацию, привычки, отметку, будущий день и серию.
+
+  Дефекты и риски
+
+  Критических и высоких нет.
+
+  Средние (процесс)
+  1. Лента новостей — статичный снимок из 14 записей (src/content/news.ts), а не
+     живой источник. Ссылки сегодня рабочие, но подборка устареет, а сообщения
+     «источник недоступен» из брифа нет. Это отложено в NFR4 / CR-005, но брифу
+     пока не соответствует.
+  2. Тексты гороскопов и установок написаны Developer, а оригинальность
+     подтверждается при сдаче. Я проверил только наличие и то, что они меняются
+     по знаку и дню.
+
+  Низкие
+  3. Состояние «Загружаем новости…» кратковременное: источник отдаёт данные
+  сразу. В UI я его не наблюдал, проверил только по коду.
+  4. В карточке показана тема «наука», а «почему» называет «технологии»: у
+  новости несколько тегов, а в карточке выводится только первый. Возраст и знак
+  в подборе не участвуют (BR4 соблюдён).
+  5. Сообщение «Будущие дни отмечать нельзя.» остаётся в плитке «День» после
+  перехода на другой день, потому что message в dayList.ts сбрасывается только
+  при успешной отметке. Это дефект ещё с первого среза, на HEAD он не исправлен,
+  я проверил по коду.
+  6. Любое изменение состояния перерисовывает все плитки и стирает
+  неотправленный ввод.
+  7. При завершённом раскладе подсказка «Новый расклад — раз в день.»
+  показывается всегда. Отдельного сообщения при попытке начать второй расклад в
+  тот же день нет, потому что кнопка пропадает.
+  8. Не проверено: живая сеть без доступа к источникам, тест в разных часовых
+  поясах, переход через полночь.
+
+  Что нужно для снятия гейта
+
+  1. Включить сервис Quality в Runtime.
+  2. Запустить flagridge_quality_review для каждого из трёх WP, чтобы он записал
+     снэпшот.
+  3. После этого Developer заново делает flagridge_developer_git_preview.
+
+  Свой preview-сервер на порту 4173 остановил. Окно Chrome вернул к 1512×900,
+  тестовые данные из localStorage и sessionStorage подчистил. Ничего не
+  коммитил, файлы проекта не менял.
+
+❯ Сохрани свой итоговый вердикт (PASS_WITH_RISKS, проверка WP-001+004+006 на
+  HEAD) в файл в репозитории — выбери путь сам (например qa/). Это нужно для
+  истории сдачи.
+
+⏺ Write(qa/final-verdict-2026-12-13.md)
+  ⎿  Wrote 66 lines to qa/final-verdict-2026-12-13.md
+       1 # Итоговый QA-вердикт: WP-20261213-001 + WP-20261213-004 + WP-20
+         261213-006
+       2
+       3 **Вердикт: PASS_WITH_RISKS**
+       4
+       5 - Дата проверки: 2026-12-13
+       6 - Проверенный HEAD: `d6bd9ae` (в `src/` относительно HEAD измене
+         ний нет)
+       7 - Роль: Quality, локальный режим без Jira
+       8 - Объём: приложение целиком, как единое целое; требования E1-FR1
+     … +59 lines (~4 KB) (ctrl+o to expand)
+
+⏺ Итоговый вердикт PASS_WITH_RISKS по WP-001, WP-004 и WP-006 на HEAD d6bd9ae
+  сохранён в qa/final-verdict-2026-12-13.md. Ничего не закоммичено, по вашей
+  политике коммит за вами.
+
+  Файл на русском: метод проверки, матрица требований, дефекты и риски по
+  серьёзности, шаги для снятия гейта. В нём прямо сказано, что это ручной отчёт,
+  а не снэпшот Quality Review: сервис Quality недоступен
+  (QUALITY_PACKAGE_MISSING), и гейт остаётся открытым.
+
+  Ранний отчёт по WP-001 лежит отдельно в
+  design/WP-20261213-001/qa/qa-verdict.md. Он старше и описывает только первый
+  срез; новый файл его не заменяет.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/tim/MyProjects/news/redesign-prototype.html in the IDE. This may or
+  may not be related to the current task.</ide_opened_file>
+
+❯ Сделай ручную проверку WP-20261213-007 (редизайн + замена «Интересно» на «Не
+  интересно», E1-FR11/FR12/FR13, E1-NFR2 v3). Формальный гейт недоступен
+  (QUALITY_PACKAGE_MISSING), нужна независимая ручная verify-work-package с
+  записью вердикта в файл, как для предыдущих WP. Проверь:
+  скрытие/«Отменить»/сброс и их персистентность после перезагрузки;
+  согласованность темы карточки с «почему» (включая новую строку про понижение
+  темы); фильтр «Все / Только мои темы»; бейджи «Развлекательное» у гороскопа,
+  установки и Таро — отдельно и независимо от профиля; адаптивность на
+  375/768/1280; контраст токенов (--danger и остальные); поведение при весе
+  темы = 0 (AC-6 действует только выше нуля — см. README).
+
+  Ran 4 shell commands (ctrl+o to expand)
+
+⏺ Токены контраста посчитаю сам: все пары текст/фон из CSS.
+
+  Called claude-in-chrome 2 times, ran 3 shell commands (ctrl+o to expand)
+
+⏺ Сначала проверяю чистое состояние. Далее по очереди: бейджи «Развлекательное»
+  без профиля, затем тема и «почему» на всех карточках. · summary
+
+  Called claude-in-chrome 5 times (ctrl+o to expand)
+
+⏺ Сравниваю снимок ленты до и после первой перезагрузки, а затем проверю
+  «Отменить» после неё. · summary
+
+  Called claude-in-chrome 2 times (ctrl+o to expand)
+
+⏺ Это вторая перезагрузка (после «Отменить»). Дальше проверю случай с весом 0:
+  добавлю «экономика» в интересы и скрою все 4 новости по этой теме. · summary
+
+  Called claude-in-chrome 6 times (ctrl+o to expand)
+
+⏺ Перезагрузка №3 — корректное сравнение, затем «Отменить», перезагрузка, затем
+  сброс и перезагрузка.
+
+  Called claude-in-chrome 9 times, ran 1 shell command (ctrl+o to expand)
+
+⏺ Проверка завершена, preview-сервер остановлен. Записываю вердикт в файл.
+
+⏺ Write(qa/wp-20261213-007-verdict-2026-12-13.md)
+  ⎿  Wrote 82 lines to qa/wp-20261213-007-verdict-2026-12-13.md
+       1 # QA-вердикт: WP-20261213-007 (редизайн + «Не интересно»)
+       2
+       3 **Вердикт: PASS_WITH_RISKS**
+       4
+       5 - Дата проверки: 2026-12-13
+       6 - Проверенный HEAD: `6f7b1ee`
+       7 - Объём: E1-FR11, E1-FR12, E1-FR13, E1-NFR2 (v3); ограничения E1
+         -BR2, E1-BR3
+       8 - Роль: Quality, локальный режим без Jira
+       9
+     … +73 lines (ctrl+o to expand)
+
+⏺ Вердикт по WP-20261213-007: PASS_WITH_RISKS на HEAD 6f7b1ee. Критических,
+  высоких и средних дефектов нет. Файл:
+  qa/wp-20261213-007-verdict-2026-12-13.md. Файл лежит рядом с предыдущим
+  вердиктом и пока не закоммичен; коммит за вами. Формальный гейт по-прежнему
+  недоступен (QUALITY_PACKAGE_MISSING), снэпшот я не создавал.
+
+  Результаты проверки
+
+  - Скрытие и «Отменить»: кнопка «Не интересно» есть на всех 14 карточках,
+    «Интересно» нет. Заглушка «Скрыто, таких новостей будет меньше» с «Отменить»
+    появляется, вес темы падает на 1. После «Отменить» лента возвращается в
+    точности к прежнему порядку и «почему».
+  - Сброс: возвращает все скрытые новости, интересы остаются. Без скрытых
+    показывает «Сбрасывать нечего: скрытых новостей нет.» и порядок не меняет.
+  - Перезагрузки: заглушки, порядок, «почему», отмена и сброс сохраняются. В
+    одном из сравнений моя проверка была некорректной (разный формат снимка), я
+    повторил её на другом шаге, и она прошла.
+  - Тема карточки и «почему»: в 6 состояниях, на каждой карточке, расхождений
+    нет. Строка «Тема «…» понижена: скрыто новостей по теме — N» появляется там,
+    где нужно.
+  - Фильтр: «Только мои темы» оставляет 7 из 14, «Все» возвращает 14. Без
+    интересов вкладка «Только мои темы» даёт пустое состояние с понятным
+    текстом.
+  - Бейджи: у гороскопа, установки дня и Таро они отдельные и показываются
+    независимо от профиля, в том числе без него.
+  - Вес темы = 0: подтвердил на экономике. Вес 3 при 4 скрытых новостях не
+    уходит ниже 0, четвёртая новость всё равно скрывается. Среди тем с весом
+    выше нуля порядок по числу скрытых новостей верный: политика выше
+    технологий, выше спорта.
+  - Адаптивность на 375, 768 и 1280: горизонтальной прокрутки нет. На 375 и 768
+    кнопки и поля не ниже 44 px, включая «Отменить» и вкладки. Реальный размер
+    окна изменить не удалось, поэтому мерил через iframe нужной ширины.
+  - Контраст: --danger #b3263a даёт 6.45 на белом. Исходный цвет прототипа
+    #D1495B давал 4.36 и AA не проходил, его заменили. Остальные токены проходят
+    AA, бейдж впритык (4.64). --fun с контрастом 2.37 используется только как
+    декоративная рамка карточки Таро.
+
+  Риски (все низкие)
+
+  1. E1-NFR2 v3 называет бейдж «Развлекательное», а E1-BR2 и приложение
+     показывают «Развлекательный контент». Документы нужно привести к одному
+     тексту.
+  2. Для темы с весом 0 после скрытия новости у остальных карточек этой темы
+     пишется «понижена…», хотя порядок не меняется. Это соответствует AC-4 и
+     README, но пользователя может запутать.
+  3. У карточек с несколькими тегами «почему» объясняет только показанную тему,
+     а понижение через второй тег не упомянуто.
+  4. Состояния дня в календаре различаются только оттенком фона.
+  5. Радио, чекбоксы и поле даты остаются нативными по форме, меняются только
+     цвет и размер.
+
+  Не проверял: попиксельное сравнение с прототипом, работу с клавиатуры и
+  экранным читателем, заново ссылки новостей (news.ts не менялся).
+  Preview-сервер остановлен, localStorage в браузере очищен.

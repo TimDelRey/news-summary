@@ -4,8 +4,9 @@ type: br
 epic: E1
 kind: operative
 enforcement: hard
-status: batched
+status: baselined
 version: 1
+baseline: BL-20261213-3
 ---
 
 Каждая новость в ленте — реальная публикация реального источника с рабочей ссылкой на оригинал; вымышленные новости никогда не выдаются за реальные.

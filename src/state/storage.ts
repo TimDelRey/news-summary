@@ -1,3 +1,4 @@
+import type { DashboardTile } from '../domain/dashboardLayout';
 import type { LocalDate } from '../domain/dates';
 import type { Habit, Mark } from '../domain/habits';
 import type { Spread } from '../domain/tarot';
@@ -13,6 +14,8 @@ export interface AppState {
   marks: Mark[];
   spreads?: Spread[];
   hiddenNews?: string[];
+  hiddenNewsTopics?: Record<string, string[]>;
+  tileLayout?: DashboardTile[];
 }
 
 export interface StoragePort {

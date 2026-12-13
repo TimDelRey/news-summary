@@ -1,3 +1,4 @@
+import { compare, formatHumanDate } from '../domain/dates';
 import { isDone } from '../domain/habits';
 import { currentStreak, habitsForDay } from '../domain/history';
 import type { Store } from '../state/store';
@@ -11,41 +12,37 @@ export function renderDayList(container: HTMLElement, store: Store): void {
   const render = () => {
     const { state, today, selectedDay } = store.getView();
     const habits = habitsForDay(state.habits, selectedDay);
+    const future = compare(selectedDay, today) > 0;
     const error = h('p', { className: 'error', role: 'alert' }, message.get(selectedDay));
-
     const items = habits.map((habit) => {
       const done = isDone(state.marks, habit.id, selectedDay);
-      const button = h('button', { type: 'button', className: 'quiet', 'data-habit': habit.id, disabled: done }, done ? 'Выполнено' : 'Отметить выполненной');
+      const button = h('button', {
+        type: 'button', className: done ? 'habit-check complete' : 'habit-check',
+        'data-habit': habit.id, disabled: future, 'aria-disabled': done ? 'true' : undefined,
+        'aria-label': done ? `${habit.title}: выполнено` : `Отметить «${habit.title}»`,
+      }, done ? '✓' : '');
       button.addEventListener('click', () => {
+        if (done) return;
+        message.clear();
         const result = store.markDone(habit.id, selectedDay);
         if (!result.ok) {
           message.set(MESSAGES[result.error], selectedDay);
           error.textContent = MESSAGES[result.error];
         } else {
-          message.clear();
+          container.querySelector<HTMLButtonElement>(`[data-habit="${CSS.escape(habit.id)}"]`)?.focus();
         }
       });
-      return h(
-        'li',
-        { className: done ? 'done' : '' },
-        h('span', {}, habit.title),
-        ' ',
-        h('span', { className: 'meta', 'data-test': 'streak' }, `Серия: ${currentStreak(habit, state.marks, today)}`),
-        ' ',
-        button,
-      );
+      const streak = currentStreak(habit, state.marks, today);
+      return h('li', { className: done ? 'habit-row done' : 'habit-row' }, button,
+        h('div', {}, h('strong', {}, habit.title), h('span', { className: 'meta', 'data-test': 'streak' }, `Серия: ${streak}`)));
     });
 
-    const body = habits.length
-      ? h('ul', { 'data-test': 'day-list' }, ...items)
-      : h('p', { className: 'empty', 'data-test': 'day-empty' }, 'На этот день привычек нет.');
-
-    const picker = h('input', { type: 'date', value: selectedDay });
-    picker.addEventListener('change', () => {
-      if (picker.value) store.selectDay(picker.value);
-    });
-
-    mount(container, h('h2', {}, 'День'), h('label', {}, 'Выбранный день ', picker), body, error);
+    const empty = state.habits.length ? 'На этот день привычек нет.' : 'Добавьте привычку, чтобы отмечать её выполнение.';
+    mount(container,
+      h('p', { className: 'habit-date' }, selectedDay === today ? 'Сегодня' : formatHumanDate(selectedDay)),
+      habits.length ? h('ul', { 'data-test': 'day-list' }, ...items) : h('p', { className: 'empty', 'data-test': 'day-empty' }, empty),
+      future && habits.length ? h('p', { className: 'meta' }, 'Отметки станут доступны в этот день.') : null,
+      error);
   };
 
   render();

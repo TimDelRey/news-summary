@@ -5,7 +5,11 @@ import { MESSAGES, WEEKDAY_LABELS } from './messages';
 
 export function renderHabitsTile(container: HTMLElement, store: Store): void {
   let message = '';
+  let confirmation = '';
   let mode: 'daily' | 'days' = 'daily';
+  let adding = false;
+  let justOpened = false;
+  let habits = store.getView().state.habits;
 
   const render = () => {
     const { state } = store.getView();
@@ -24,7 +28,7 @@ export function renderHabitsTile(container: HTMLElement, store: Store): void {
             ),
           ),
         )
-      : h('p', { className: 'empty', 'data-test': 'habits-empty' }, 'Привычек пока нет. Создайте первую.');
+      : null;
 
     const title = h('input', { type: 'text', name: 'title', placeholder: 'Название привычки' });
     const daily = h('input', { type: 'radio', name: 'mode', value: 'daily', checked: mode === 'daily' });
@@ -34,18 +38,18 @@ export function renderHabitsTile(container: HTMLElement, store: Store): void {
     );
     const error = h('p', { className: 'error', role: 'alert' }, message);
 
+    const weekdays = h('div', { className: 'weekdays', hidden: mode === 'daily' }, ...dayBoxes);
     const form = h(
       'form',
       {},
-      title,
-      h('label', {}, daily, 'Каждый день'),
-      h('label', {}, days, 'По дням недели'),
-      h('div', { className: 'weekdays' }, ...dayBoxes),
+      h('label', { className: 'field' }, 'Название', title),
+      h('div', { className: 'schedule' }, h('label', { className: 'check' }, daily, 'Каждый день'), h('label', { className: 'check' }, days, 'По дням недели')),
+      weekdays,
       h('button', { type: 'submit', className: 'primary' }, 'Создать привычку'),
       error,
     );
-    daily.addEventListener('change', () => (mode = 'daily'));
-    days.addEventListener('change', () => (mode = 'days'));
+    daily.addEventListener('change', () => { mode = 'daily'; weekdays.hidden = true; });
+    days.addEventListener('change', () => { mode = 'days'; weekdays.hidden = false; });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       let schedule: Schedule = 'daily';
@@ -56,19 +60,48 @@ export function renderHabitsTile(container: HTMLElement, store: Store): void {
           return;
         }
       }
+      adding = false;
+      const previousMode = mode;
+      mode = 'daily';
+      message = '';
+      confirmation = 'Привычка создана.';
       const result = store.createHabit(title.value, schedule);
       if (!result.ok) {
+        confirmation = '';
+        adding = true;
+        mode = previousMode;
         message = MESSAGES[result.error];
         error.textContent = message;
-      } else {
-        message = '';
-        mode = 'daily';
       }
     });
 
-    mount(container, h('h2', {}, 'Привычки'), list, form);
+    const toggle = h(
+      'button',
+      { type: 'button', className: 'link-button', 'aria-expanded': String(adding), 'data-test': 'habit-add-toggle' },
+      adding ? 'Свернуть' : '+ Добавить привычку',
+    );
+    toggle.addEventListener('click', () => {
+      confirmation = '';
+      message = '';
+      adding = !adding;
+      justOpened = adding;
+      render();
+    });
+
+    const scheduleList = state.habits.length ? h('details', { className: 'disclosure' }, h('summary', {}, 'Расписание привычек'), list) : null;
+    mount(container, toggle, adding ? form : null, confirmation ? h('p', { className: 'meta', role: 'status' }, confirmation) : null, scheduleList);
+    if (justOpened) {
+      title.focus();
+      justOpened = false;
+    }
   };
 
   render();
-  store.subscribe(render);
+  store.subscribe(() => {
+    const next = store.getView().state.habits;
+    if (next === habits) return;
+    habits = next;
+    render();
+    container.querySelector('button')?.focus();
+  });
 }

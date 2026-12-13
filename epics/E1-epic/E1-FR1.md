@@ -2,13 +2,14 @@
 id: E1-FR1
 type: fr
 epic: E1
-status: batched
+status: baselined
 version: 1
 traces_to:
   - CR-002
 enforces: []
 references_nfr: []
 related: []
+baseline: BL-20261213-2
 ---
 
 Как пользователь, я хочу указать дату рождения и интересы в профиле и видеть свой возраст и знак зодиака, чтобы страница учитывала меня и показывала персональное содержимое.

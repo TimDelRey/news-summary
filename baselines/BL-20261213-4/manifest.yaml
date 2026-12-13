@@ -1,0 +1,20 @@
+id: BL-20261213-4
+date: "20261213"
+wp_ids:
+  - WP-20261213-007
+triggered_by: WP-20261213-007
+items:
+  - id: E1-FR11
+    version: 1
+    content_hash: 541c361ba89228a353c2bf197ce6738b0fb2150d30efc0efd1481522ed617281
+  - id: E1-FR12
+    version: 1
+    content_hash: 536333836465252aca2d63e63a0332da0c8c5a11d6aa483bddb67932685ff958
+  - id: E1-FR13
+    version: 1
+    content_hash: a5778950b474beb24389118e7eedd75ae42fd9759aa20f63b95299ca9736f11e
+  - id: E1-NFR2
+    version: 3
+    content_hash: 23c5c32ad51356b79e5a8d2de8a0a3c2160b0fbcc8f305af28734685b68990af
+accepted_by: Тимур Ким
+verify_evidence_ref: .ba/cache/verify-WP-20261213-007.json

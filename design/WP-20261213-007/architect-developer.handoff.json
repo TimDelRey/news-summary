@@ -1,0 +1,58 @@
+{
+  "contract": "architect.developer.handoff",
+  "version": "0.1.0",
+  "workPackageId": "WP-20261213-007",
+  "designPackagePath": "WP-20261213-007/",
+  "contextSlicePath": "WP-20261213-007/context-slice.md",
+  "decisionIds": [
+    "ADR-001",
+    "ADR-002"
+  ],
+  "features": [
+    {
+      "id": "FEAT-ADAPT-CORE",
+      "title": "Основа: hiddenNews, hideNews/restoreNews/resetAdaptation, вес не ниже 0",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-STYLE-BASE",
+      "title": "Основа стиля: токены, иерархия, стили интерактивных элементов",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-ADAPT-PERSIST",
+      "title": "Сохранение скрытых новостей (CR-016, ADR-002 поправка 3)",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-STYLE-SCREENS",
+      "title": "Профиль, привычки, день, календарь, гороскоп, Таро в новом стиле",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-NEWS-CARD",
+      "title": "Карточка новости, вкладки, лента по интересам и «почему»",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-NOT-INTERESTED",
+      "title": "«Не интересно», заглушка, «Отменить», «почему» про скрытые",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-ADAPT-RESET",
+      "title": "Сброс адаптации и случай «нечего сбрасывать»",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-README",
+      "title": "README: сигналы, веса, шаг, предел 0, внешние сервисы",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-ACCEPT",
+      "title": "Приёмка: 16 AC, регрессия FR1–FR7, 375/768/1280 px",
+      "readyForDev": true
+    }
+  ]
+}

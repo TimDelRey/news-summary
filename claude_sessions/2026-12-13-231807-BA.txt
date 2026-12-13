@@ -1,0 +1,2003 @@
+
+❯ <browser_instruction># Claude in Chrome browser automation
+
+  You have access to browser automation tools (mcp__claude-in-chrome__*) for
+  interacting with web pages in Chrome. Follow these guidelines for effective
+  browser automation.
+
+  ## Loading deferred tools
+
+  If the mcp__claude-in-chrome__* tools are deferred (must be loaded via
+  ToolSearch before use), load every tool you expect to need in ONE ToolSearch
+  call — the select query accepts a comma-separated list — never one call per
+  tool. Start with the core set:
+
+  ToolSearch with query
+  "select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__naviga
+  te,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__read_page,mcp__clau
+  de-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__tabs_close_mcp"
+
+  Add task-specific tools to the same call when the task obviously needs them:
+  read_console_messages / read_network_requests for debugging, form_input for
+  forms, gif_creator for recordings, javascript_tool for page scripting.
+
+  ## GIF recording
+
+  When performing multi-step browser interactions that the user may want to
+  review or share, use mcp__claude-in-chrome__gif_creator to record them.
+
+  You must ALWAYS:
+  * Capture extra frames before and after taking actions to ensure smooth
+  playback
+  * Name the file meaningfully to help the user identify it later (e.g.,
+  "login_process.gif")
+
+  ## Console log debugging
+
+  You can use mcp__claude-in-chrome__read_console_messages to read console
+  output. Console output may be verbose. If you are looking for specific log
+  entries, use the 'pattern' parameter with a regex-compatible pattern. This
+  filters results efficiently and avoids overwhelming output. For example, use
+  pattern: "[MyApp]" to filter for application-specific logs rather than
+  reading all console output.
+
+  ## Alerts and dialogs
+
+  IMPORTANT: Do not trigger JavaScript alerts, confirms, prompts, or browser
+  modal dialogs through your actions. These browser dialogs block all further
+  browser events and will prevent the extension from receiving any subsequent
+  commands. Instead, when possible, use console.log for debugging and then use
+  the mcp__claude-in-chrome__read_console_messages tool to read those log
+  messages. If a page has dialog-triggering elements:
+  1. Avoid clicking buttons or links that may trigger alerts (e.g., "Delete"
+  buttons with confirmation dialogs)
+  2. If you must interact with such elements, warn the user first that this may
+  interrupt the session
+  3. Use mcp__claude-in-chrome__javascript_tool to check for and dismiss any
+  existing dialogs before proceeding
+
+  If you accidentally trigger a dialog and lose responsiveness, inform the user
+  they need to manually dismiss it in the browser.
+
+  ## Avoid rabbit holes and loops
+
+  When using browser automation tools, stay focused on the specific task. If
+  you encounter any of the following, stop and ask the user for guidance:
+  - Unexpected complexity or tangential browser exploration
+  - Browser tool calls failing or returning errors after 2-3 attempts
+  - No response from the browser extension
+  - Page elements not responding to clicks or input
+  - Pages not loading or timing out
+  - Unable to complete the browser task despite multiple approaches
+
+  Explain what you attempted, what went wrong, and ask how the user would like
+  to proceed. Do not keep retrying the same failing browser action or explore
+  unrelated pages without checking in first.
+
+  ## Tab context and session startup
+
+  IMPORTANT: At the start of each browser automation session, call
+  mcp__claude-in-chrome__tabs_context_mcp first to see which tabs you can use,
+  not every tab the user has open.
+
+  Never reuse tab IDs from a previous/other session. Follow these guidelines:
+  1. Only reuse an existing tab if the user explicitly asks to work with it
+  2. Otherwise, create a new tab with mcp__claude-in-chrome__tabs_create_mcp
+  3. If a tool returns an error indicating the tab doesn't exist or is invalid,
+  call tabs_context_mcp to get fresh tab IDs
+  4. When a tab is closed by the user or a navigation error occurs, call
+  tabs_context_mcp to see what tabs are available</browser_instruction>
+
+❯ привет, работай как роль бизнес анализ плагина flagridge-ba, локально без
+  Jira (skill local-workflow).
+  Бриф в docs/01_ЛИЧНЫЙ_КАЛЕНДАРЬ.md.
+  выполни session-start, затем ba-init (product: "Личный календарь и новости",
+  epic: "Профиль, привычки и календарь: базовый цикл дня"), набросай vision.md
+  по брифу и дай мне на конфирм (confirm-vision), подтверждение сделаю я сам.
+  после подтверждения — capture-cr по каждому из 7 пунктов "Что нужно сделать"
+  как change request(ы), прогони grill-cr по каждому, и подготовь первый WP
+  (prepare-wp) для среза "профиль + привычки/календарь".
+
+⏺ Skill(flagridge-ba:local-workflow)
+  ⎿  Loaded skill
+
+⏺ Skill(flagridge-ba:session-start)
+  ⎿  Loaded skill
+
+  Read 2 files, called plugin:flagridge-runtime:flagridge-runtime, ran 1 shell command (ctrl+o to expand)
+
+⏺ Skill(flagridge-ba:ba-init)
+  ⎿  Loaded skill
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Применяю план ba-init с вашими параметрами; существующие файлы не
+  перезаписываются, создаются только новые. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Skill(flagridge-ba:confirm-vision)
+  ⎿  Loaded skill
+
+⏺ Write(vision.md)
+  ⎿  Added 30 lines, removed 7 lines
+       5 
+       6  # Личный календарь и новости
+       7 
+       8 -<!-- Draft vision. Replace this body with the product vision. L
+         -eave `status: draft`                                           
+       9 -in the frontmatter: only a human running `flagridge-ba vision c
+         -onfirm` may set                                                
+      10 -`status: confirmed`. No work package can become ready while the
+         - vision is a draft. -->                                        
+       8 +Персональная веб-страница в виде плиток, как у новостного порта
+         +ла, которая собирает в одном месте привычки, календарь, развлек
+         +ательные элементы (установка дня, гороскоп, карта Таро, кубик) 
+         +и подборку реальных новостей. Пользователь вводит дату рождения
+         + и интересы и настраивает страницу под себя; профиль, привычки 
+         +и действия сохраняются между перезагрузками.                   
+       9 
+      12 -State, in one or two paragraphs, what this product is for and t
+         -he outcome                                                     
+      13 -it exists to produce - the single sentence a stranger could use
+         - to judge                                                      
+      14 -whether any future requirement belongs in scope. Plain prose; o
+         -nly the                                                        
+      15 -frontmatter status is machine-checked.                         
+      10 +Результат: пользователь за один заход видит свой день: что отме
+         +тить из привычек на выбранную дату, что сулит развлекательный г
+         +ороскоп и какие реальные новости подобраны именно ему, с понятн
+         +ым объяснением, почему выбраны. Подборка адаптируется по интере
+         +сам и отметкам «интересно / не интересно», пользователь видит, 
+         +какие данные повлияли на порядок, и может сбросить адаптацию.  
+      11 +                                                               
+      12 +## Границы                                                     
+      13 +                                                               
+      14 +В объёме:                                                      
+      15 +- профиль (дата рождения с валидацией, интересы), вычисляемые в
+         +озраст и знак зодиака;                                         
+      16 +- привычки и календарь: создание, отметка выполнения за выбранн
+         +ый день, история;                                              
+      17 +- развлечения для выбранного дня: установка, гороскоп, выбор ка
+         +рты Таро, бросок кубика, с правилами повторного получения резул
+         +ьтата;                                                         
+      18 +- реальные новости из внешнего источника: название, источник, с
+         +сылка, явное сообщение о недоступности источника;              
+      19 +- подбор новостей по профилю и интересам с объяснением причины,
+         + адаптация по обратной связи, просмотр и сброс параметров адапт
+         +ации;                                                          
+      20 +- сохранение состояния после перезагрузки;                     
+      21 +- адаптивный интерфейс (широкий/узкий экран) с состояниями загр
+         +узки, пустых данных и ошибки.                                  
+      22 +                                                               
+      23 +Вне объёма (не цели):                                          
+      24 +- аккаунты, авторизация и синхронизация между устройствами;    
+      25 +- платные сервисы и платные подписки как обязательное условие з
+         +апуска;                                                        
+      26 +- вымышленные новости, выдаваемые за реальные;                 
+      27 +- обучение или переобучение AI-моделей;                        
+      28 +- претензия на достоверность гороскопа, Таро и установки: это т
+         +олько развлечение, и так помечается в интерфейсе.              
+      29 +                                                               
+      30 +Принцип для будущих требований: требование подходит, если оно п
+         +омогает пользователю прожить и осмыслить свой день на одной пер
+         +сональной странице (привычки, календарь, развлечения, подобранн
+         +ые новости) либо делает поведение системы прозрачным и обратимы
+         +м (объяснение, адаптация, сброс).                              
+      31 +                                                               
+      32 +## Открытые вопросы                                            
+      33 +                                                               
+      34 +- Какой источник реальных новостей и в каком языке/регионе (бес
+         +платный API или RSS)? Влияет на «недоступен источник» и пример 
+         +данных.                                                        
+      35 +- Источник текстов гороскопа и установки: статический набор, ге
+         +нерация по правилам или внешний сервис?                        
+      36 +- Правило повторного получения карты и кубика: один результат н
+         +а день до сброса или разрешены повторы? В брифе оставлено на ус
+         +мотрение, нужно зафиксировать.                                 
+      37 +- Где хранится состояние (браузер или сервер)? Бриф требует сох
+         +ранение после перезагрузки; для BA-канона это решение архитекто
+         +ра, при условии что требование сохранения остаётся.            
+      38 +- Измеримых целей (метрик) в брифе нет: это тестовое задание, к
+         +ритерий успеха - сценарий из раздела «Как проверить». Цели (goa
+         +ls) не придумываю.                                             
+
+⏺ Сессия начата, канон создан, черновик vision готов. Дальше нужно ваше
+  подтверждение.
+
+  Сделано
+  - session-start: Runtime 0.1.0-alpha.50, .project отсутствует (используются
+    значения по умолчанию), knowledge.path не задан, поэтому правила знаний не
+    применяются. Work Item'ов нет.
+  - ba-init: создан канон в /Users/tim/MyProjects/news — .ba/config.yaml,
+    .ba/counters.yaml, папки epics/ br/ cr/ wp/ bugs/ baselines/, vision.md.
+    Продукт «Личный календарь и новости», эпик E1 «Профиль, привычки и
+    календарь: базовый цикл дня» создан. Статус после init: VERIFY-OK.
+  - vision.md: черновик написан по брифу, status: draft — vision.md.
+
+  Что нужно знать
+  - Бриф лежит в корне репозитория, а не в docs/ (папка docs/ пустая). Читал
+    01_ЛИЧНЫЙ_КАЛЕНДАРЬ.md и общие правила из СНАЧАЛА_ПРОЧИТАЙТЕ.md.
+  - Папка эпика получилась epics/E1-epic/: имя не по названию, а по шаблону
+    init.
+  - Ничего не закоммичено, миграций нет.
+
+  Vision кратко
+  - Цель: одна персональная страница-кабинет: привычки и календарь, развлечения
+    (установка, гороскоп, Таро, кубик) и реальные новости с объяснением подбора,
+    адаптацией и сбросом.
+  - Вне объёма: аккаунты и синхронизация, обязательные платные сервисы,
+    вымышленные новости, обучение моделей, претензия на достоверность гороскопа
+    и Таро.
+  - Открытые вопросы, которые я не придумывал:
+    a. Источник новостей (API или RSS) и язык с регионом.
+    b. Источник текстов гороскопа и установки.
+    c. Правило повторного получения карты и кубика.
+    d. Где хранить состояние: в браузере или на сервере (решение архитектора).
+    e. Измеримых целей в брифе нет, поэтому goals не заводил.
+
+  Что нужно от вас
+  1. Прочитайте vision.md, поправьте или скажите, что изменить.
+  2. Подтвердите сами:
+     node /Users/tim/.claude/plugins/cache/flagridge/flagridge-ba/0.1.0-alpha.51
+     /bin/flagridge-ba.cjs vision confirm --repo /Users/tim/MyProjects/news --by
+     "<имя>"
+  3. Напишите мне «подтвердил». После этого перейду к capture-cr по 7 пунктам,
+     grill-cr по каждому и prepare-wp для среза «профиль + привычки/календарь».
+
+  Дальше не иду, пока vision не подтверждён: все следующие шаги зависят от его
+  статуса.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/tim/MyProjects/news/vision.md in the IDE. This may or may not be
+  related to the current task.</ide_opened_file>
+
+❯ зафикисируй, что
+  1. лента новостей должна строится исходя из настроенного ИИ агента, или если
+  тот не доступен вшитые алгоритмы рекомендаций
+  2. ИИ агент будет работать по апи токенам, API_KEY модели нужно указать в env
+  переменных
+  3. Вшитые алгоритмы должны работать по итогу анализа построения собственной
+  модели подробора рекомендации
+  4. собственная модель должна быть построена в результате анализа популярных
+  медиа площадок, направлена на удержание читателя, но в рамках закона и
+  уникальности материала
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Зафиксировал все четыре пункта в vision.md, статус по-прежнему draft.
+
+  Что добавил
+  - Объём: строка про движок ленты. Лента строится настроенным ИИ-агентом, а
+    если он недоступен или не настроен, встроенными алгоритмами. Пользователь
+    видит, чем построена текущая лента.
+  - Новый раздел «Принятые решения»: ваши четыре пункта.
+    - К пункту 2 добавил два следствия: ключ API_KEY не попадает в репозиторий и
+      историю, а без ключа продукт должен работать на встроенных алгоритмах.
+      Второе следует из общих правил тестового задания: платная подписка для
+      проверки не нужна.
+    - Пункты 1, 3 и 4 записал близко к вашим формулировкам.
+  - Открытые вопросы: не придумывал ответы на то, что осталось неясным.
+    a. «Уникальность материала» и «в рамках закона». Это значит «не копировать
+       статьи источника, только заголовок, источник и ссылка» или что-то другое?
+       Что входит в «закон»: авторские права, лицензии новостного API,
+       персональные данные, запрет манипулятивных приёмов удержания?
+    b. ИИ-провайдер, модель и имя переменной окружения для ключа. Что считать
+       «недоступен»: нет ключа, таймаут или ошибка провайдера?
+    c. Анализ медиаплощадок. В каком виде его результат сдаётся: документ с
+       источниками, выводами и весами сигналов? Кто и по каким площадкам его
+       проводит?
+
+  Пункты 3 и 4 задают отдельную работу: исследование медиаплощадок и построение
+  модели. Эта работа не вошла ни в один из 7 пунктов брифа. Предлагаю на этапе
+  capture-cr вести её отдельным CR (или частью CR по пункту 5 про подбор
+  новостей). Скажите, как вам удобнее.
+
+  Прочитайте vision, подтвердите командой из прошлого сообщения и напишите
+  «подтвердил». После этого перейду к capture-cr.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/tim/MyProjects/news/vision.md in the IDE. This may or may not be
+  related to the current task.</ide_opened_file>
+
+❯ 1 закрыл вопросы vision,
+  2 Зафиксируй формат новостной ленты должен быть приятиен и знаком читателю,
+  например в виде "текст"-картинка, формат который долгие годы нравился
+  читателям в ВК
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Добавил формат ленты в vision.md: пункт 12 в «Принятых решениях» и строку в
+  «Границах». Это карточка «текст + картинка» в духе ленты ВК, как ориентир по
+  привычному формату, без копирования фирменного стиля. Статус по-прежнему
+  draft.
+
+  Ваши правки (решения 5–11, закрытые вопросы) оставил как есть. В тексте
+  остались противоречия, которые я сам не правил. Нужны ваши решения.
+
+  1. Строка про движок ленты (стр. 21) читается как «пользователь видит,
+     пользователь не видит на основе чего построена лента». Видимо, правка
+     осталась недоделанной. Она противоречит пункту 5 брифа («объяснять причину
+     выбора») и принципу прозрачности в vision. Как должно быть: объяснение
+     видно (я бы оставил так) или скрыто?
+  2. «Вне объёма: аккаунты, авторизация и синхронизация» противоречит решению 10
+     (авторизованный пользователь хранится в БД, неавторизованный в браузере).
+     Нужно убрать этот пункт из «Вне объёма» и решить, входит ли реализация
+     аутентификации в объём. Если да, это отдельный CR.
+  3. Решение 9: «бросков неограниченно» и бриф «выберите правила повторного
+     получения». Бриф разрешает выбрать правило самому, так что неограниченные
+     броски его не нарушают. Но тогда правило нужно явно записать, а для карты
+     Таро оно пока не задано. Что делаем с картой: один раз в день или тоже без
+     ограничений?
+  4. Решение 5 (не повторять прочитанное, но дать вернуться) подразумевает
+     хранение истории прочитанного. Это новое требование, которого нет в списке
+     из 7 пунктов. Предлагаю вести его отдельным CR вместе с решениями 3 и 4
+     (анализ медиаплощадок, собственная модель).
+
+  Ответьте по пунктам 1–3 и поправьте vision, если нужно. Потом подтвердите его
+  командой из моего первого сообщения и напишите «подтвердил». Пункт 4 я решу на
+  этапе capture-cr, если вы не возразите.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/tim/MyProjects/news/vision.md in the IDE. This may or may not be
+  related to the current task.</ide_opened_file>
+
+❯ согласен
+  1 пользователю не зачем ИИ ему построела ленту или зашитые алгоритмы
+  2 авторизацию отменяем, остаемся в браузере
+  3 меняем логику кубика, бросок кубика или кубиков (кол-во строится из
+  уникальности колоды ТАРО, кубиков должно быть столько, сколько необходимо что
+  бы у каждоый карты колоды были шансы быть выбранной), число бросков - канону
+  гадания на таро, например принято 3 карты + уточняющая, значит и бросков
+  кубика 3 + 1 при желании пользователя
+  4 отмена, если бд нет, держим новости статичными, по крон расписнаию дергать
+  источники для сдвига новостной ленты по актуальности новостей
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Правки внесены в vision.md, статус по-прежнему draft.
+
+  Как я записал ваши решения
+  1. Движок ленты. Пользователю не показывается, строил ленту ИИ или встроенные
+     алгоритмы. Причина выбора каждой новости остаётся видимой, потому что её
+     требует пункт 5 брифа. Если вы имели в виду скрыть и причину, скажите, и я
+     уберу.
+  2. Авторизация. Отменена: в «Вне объёма» теперь аккаунты, авторизация и БД.
+     Всё состояние хранится только в браузере (решение 10).
+  3. Кубик и Таро. Бросок кубика теперь механика выбора карт. Число кубиков
+     выводится из размера колоды, чтобы у каждой карты были шансы выпасть.
+     Расклад: 3 броска плюс 1 уточняющий по желанию пользователя (решение 9).
+     Прежнюю идею «неограниченных бросков» и «случайного факта из новости
+     10-летней давности» эта механика заменила.
+  4. Новости. История прочитанного на сервере отменена. Новости остаются
+     статичным снимком, который по cron обновляется опросом источников (решение
+     10 и строка в «Границах»).
+
+  Открытые вопросы (добавлены в vision.md)
+  - Колода Таро: 78 карт или только 22 старших аркана? От этого зависит число
+    кубиков. Одним d6 не обойтись: два дают 36 исходов, три дают 216.
+  - Можно ли повторить расклад в тот же день и после чего: смена дня или ручной
+    сброс?
+  - «Не повторять прочитанное» без БД: отслеживать в браузере или отказаться от
+    требования? Решение 5 теперь на этом держится.
+  - Cron-обновление требует серверной задачи, хотя пользовательских данных на
+    сервере нет. Допустимо ли это, где лежит снимок и с какой периодичностью
+    обновлять?
+  - Решение 11 ссылается на docs/01_ЛИЧНЫЙ_КАЛЕНДАРЬ.md, а бриф лежит в корне.
+    Перенести бриф в docs/ или поправить ссылку?
+
+  Эти вопросы не блокируют подтверждение vision, их можно закрыть на grill-cr.
+  Но колоду и повторный расклад лучше решить до CR по пункту 3.
+
+  Если vision устраивает, подтвердите его командой из моего первого сообщения и
+  напишите «подтвердил». Тогда перейду к capture-cr.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/tim/MyProjects/news/vision.md in the IDE. This may or may not be
+  related to the current task.</ide_opened_file>
+
+❯ 1 выясни частые практки и определи сам
+  2 1 расклад/день
+  3 отказаттся
+  4 новости парсяться на лету каждый раз, если оф источник удалил новость, она
+  исчезнет и в нашем проекте
+  4 исправь ссылку
+
+⏺ Web Search("tarot dice roll to pick card 78 cards percentile dice method;
+            common tarot daily reading one card per day, three card spread plus
+            clarifier")
+  ⎿  Did 1 search in 6s
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Все ваши ответы внесены в vision.md, статус по-прежнему draft.
+
+  Что записано
+  1. Колода и кубики. Выбрал сам: полная колода из 78 карт. Бросок процентный,
+     два d10 дают 1–78. Результаты 79–100 и уже выпавшая в этом раскладе карта
+     перебрасываются, поэтому выбор равновероятен. Одним d6 так не сделать, а
+     d10 перебрасывают редко (22%). Поиск по практикам кубиков для Таро почти
+     ничего не дал: нашёл только хобби-проекты и коммерческие наборы без
+     установленного метода. Рекомендация поэтому моя, внешним источником не
+     подтверждена. Вы можете её поменять.
+  2. Один расклад в день. Расклад: 3 карты и по желанию уточняющая. Один расклад
+     на выбранный день, при возврате показывается сохранённый результат. Повтор
+     в тот же день не разрешён.
+  3. Не повторять прочитанное. Отказались: решение 5 в vision помечено как
+     снятое.
+  4. Новости. Парсятся на лету при каждом обращении, cron и снимков нет. Если
+     официальный источник удалил новость, она исчезает и у нас.
+  5. Ссылка. Критерии приёмки теперь ссылаются на 01_ЛИЧНЫЙ_КАЛЕНДАРЬ.md в корне
+     репозитория.
+
+  Открытые вопросы
+  - Парсинг на лету из браузера часто упирается в CORS у источников. Нужен ли
+    тонкий серверный прокси? Решать архитектору. При ИИ-агенте с API_KEY в env
+    серверная часть, вероятно, всё равно нужна.
+  - Что делать, если часть источников ответила, а часть нет, и какая допустимая
+    задержка.
+
+  Оба вопроса не блокируют подтверждение. Если vision устраивает, подтвердите
+  его командой:
+
+  node /Users/tim/.claude/plugins/cache/flagridge/flagridge-ba/0.1.0-alpha.51/bi
+  n/flagridge-ba.cjs vision confirm --repo /Users/tim/MyProjects/news --by
+  "<имя>"
+
+  Потом напишите «подтвердил». Тогда я перейду к capture-cr по 7 пунктам и
+  grill-cr по каждому. Подготовку первого WP сделаю после них.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/tim/MyProjects/news/vision.md in the IDE. This may or may not be
+  related to the current task.</ide_opened_file>
+
+❯ 1 решим на этапе разработки
+  2 недопустима, нужно придумать как избежать задержек и дублежей новостей из
+  разных источников
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ Записал оба ответа в vision.md, статус по-прежнему draft.
+
+  - CORS и серверный прокси (решение 13): решаем на этапе разработки.
+  - Задержки и дубли (решение 14): требование «без задержек и дублей»
+    обязательное. Лента не ждёт медленный источник. Одна и та же новость из
+    разных источников появляется один раз. Конкретный способ (параллельный
+    опрос, таймауты, дедупликация) я не придумывал, он за проектированием и
+    разработкой.
+
+  Открыт один вопрос: не заданы измеримый порог «без задержек» (например, за
+  сколько секунд должна появиться лента) и критерий «та же новость» (совпадение
+  заголовка, ссылки или смысла). Без этих цифр требование нельзя проверить.
+  Закрою его при шейпинге требований по новостям, он не блокирует подтверждение
+  vision.
+
+  Если vision устраивает, подтвердите его командой:
+
+  node /Users/tim/.claude/plugins/cache/flagridge/flagridge-ba/0.1.0-alpha.51/bi
+  n/flagridge-ba.cjs vision confirm --repo /Users/tim/MyProjects/news --by
+  "<имя>"
+
+  Потом напишите «подтвердил». Тогда сделаю capture-cr по 7 пунктам и grill-cr
+  по каждому. Подготовку первого WP сделаю после них.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/tim/MyProjects/news/vision.md in the IDE. This may or may not be
+  related to the current task.</ide_opened_file>
+
+❯ не необходимости зафиксируемся на 1 источнике для избегания дублей, отладим
+  на этапе тестирования, вероятно будет перебор источников по их доступности,
+  задержка станет фактической
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Решение 14 в vision.md переписано по вашему ответу.
+
+  - Основной источник один, пока не понадобится больше.
+  - Если он недоступен, источники перебираются по порядку доступности. Задержка
+    при этом считается фактической и допустимой.
+  - Дубли в ленте по-прежнему недопустимы, поведение отлаживается на этапе
+    тестирования.
+
+  Раздел «Открытые вопросы» я удалил целиком: его последний пункт (порог
+  задержки и критерий «та же новость») снят вашим решением. В vision открытых
+  вопросов не осталось, статус по-прежнему draft.
+
+  Остаётся ваш шаг: подтвердить vision командой
+
+  node /Users/tim/.claude/plugins/cache/flagridge/flagridge-ba/0.1.0-alpha.51/bi
+  n/flagridge-ba.cjs vision confirm --repo /Users/tim/MyProjects/news --by
+  "<имя>"
+
+  После этого напишите «подтвердил». Тогда сделаю capture-cr по 7 пунктам и
+  grill-cr по каждому. Подготовку первого WP сделаю после них.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/tim/MyProjects/news/vision.md in the IDE. This may or may not be
+  related to the current task.</ide_opened_file>
+
+❯ подтвердил
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Skill(flagridge-ba:capture-cr)
+  ⎿  Loaded skill
+
+⏺ Vision пока не подтверждён: в vision.md по-прежнему status: draft.
+  Подтверждать его за вас я не буду, и capture-cr без этого не запускаю, потому
+  что он зависит от статуса confirmed. Возможно, команда не выполнялась или
+  выполнилась в другом каталоге.
+
+  Запустите её в терминале:
+
+  node /Users/tim/.claude/plugins/cache/flagridge/flagridge-ba/0.1.0-alpha.51/bi
+  n/flagridge-ba.cjs vision confirm --repo /Users/tim/MyProjects/news --by
+  "Тимур Ким"
+
+  Если она выдаст ошибку, пришлите текст. Когда статус станет confirmed,
+  напишите, и я сразу сделаю capture-cr по 7 пунктам, затем grill-cr по каждому
+  и prepare-wp.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/tim/MyProjects/news/vision.md in the IDE. This may or may not be
+  related to the current task.</ide_opened_file>
+
+❯ подтвердил
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Skill(flagridge-ba:grill-cr)
+  ⎿  Loaded skill
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Vision подтверждён, и 7 CR заведены и прошли валидацию, начиная с CR-002
+  (нумерация сдвинулась из-за моего предварительного просмотра). Сейчас начинаю
+  grill-cr с CR-002 по профилю и буду задавать вопросы по одному. · summary
+
+⏺ Answered Claude's questions:
+  ⎿  · CR-002, вопрос 1: как пользователь задаёт интересы в профиле? →
+     Фиксированный список тем (Рекомендую)
+
+⏺ Answered Claude's questions:
+  ⎿  · CR-002, вопрос 2: какую дату рождения считать некорректной при проверке
+     (бриф требует проверять и сообщать об ошибке)? → Только будущая и
+     несуществующая
+
+⏺ Answered Claude's questions:
+  ⎿  · CR-002, вопрос 3: что видит новый пользователь, у которого профиля ещё
+     нет? → Страница доступна сразу, профиль заполняется по желанию
+
+⏺ Skill(flagridge-ba:ba-plan-slice)
+  ⎿  Loaded skill
+
+⏺ Answered Claude's questions:
+  ⎿  · CR-003, вопрос 1: с какой периодичностью привычка «должна» выполняться? →
+     Ежедневно или по дням недели
+
+⏺ Answered Claude's questions:
+  ⎿  · CR-003, вопрос 2: можно ли отмечать привычку за прошлые и будущие дни, и
+     что входит в «историю»? → Прошлые и сегодня можно, будущие нельзя; история
+     — календарь месяца + стрик (Рекомендую)
+
+⏺ Answered Claude's questions:
+  ⎿  · CR-004, вопрос 1: откуда берутся тексты гороскопа и «установки дня» и как
+     стабильны они для одного дня? → их открытых апи, найти их. и начать
+     например с https://global-ryazan.ru/horoscope
+
+⏺ web-fetch(Check horoscope source)
+  ⎿  Received 148 bytes
+
+› Message from web-fetch
+  Report on https://global-ryazan.ru/horoscope (HTTP 200, text/html, fetched
+  2026-12-13). The page was flagged as non-preapproved, so quotes are kept
+  short. The page was truncated at about 40k of 52.8k characters. Points 3 and 4
+  partly rest on a model-written summary of the unread remainder, and I flag
+  those below.
+
+  (1) API / feed: No open or documented API, JSON, RSS or Atom feed is visible.
+  There are no feed link tags and no fetch calls. The only script is an
+  advertising block (Ya.Context.AdvManager). The page's links are HTML pages:
+  - Daily horoscope pattern:
+  https://global-ryazan.ru/horoscope/today/{EnglishSignName}, e.g.
+  /horoscope/today/Sagittarius
+  - Sign pages: https://global-ryazan.ru/sign/{EnglishSignName}
+  - Other sections: /horoscope/natal-chart, /horoscope/numerology,
+  /sign/compatibility, /personal/horoscope, /subscribe (a paid or email
+  subscription for the daily horoscope; the page says "подписка на ежедневный
+  гороскоп")
+  These are HTML pages, not machine-readable endpoints. Scraping them would be
+  needed to use the content.
+
+  (2) "Установка дня" / affirmation: None found in the read text. The closest
+  item is a subscription prompt, not an affirmation.
+
+  (3) Terms / licence / attribution: No licence or reuse terms are shown. The
+  footer reads "ГлобалРЯЗАНЬ" with "© 2004-2026" and "Рязанский бизнес портал".
+  Legal links exist ("Политика ПДн", "Согласие на обработку ПДн", "Cookies",
+  "Оферта") but their text was not read. The page also shows a cookie notice and
+  advertising ("Купить рекламное место"). The page carries no open-content or
+  attribution requirement that I could see. Reuse would need the separate
+  "Оферта" or terms page, which I did not fetch.
+
+  (4) Grouping: The page groups horoscopes by system, not only by sign: Western
+  (12 signs, date ranges), Chinese (12 animals, by birth year), Slavic (16
+  "чертогов"), Egyptian (12 gods, periods that can repeat within a year),
+  Indian/Vedic (12 rashi), decans (36), Druid (13 trees), and flower (36
+  periods). Western, Slavic, Egyptian, Indian, Druid and flower entries are
+  listed with date ranges. The daily block ("Гороскоп для всех знаков на
+  сегодня") is labelled per day, with a lunar-day text (today: "День 4") and 12
+  sign entries. I saw no per-day archive in the read text.
+
+  Free alternatives: I have no search tool, so I could not verify any other
+  Russian horoscope APIs or RSS feeds. I did not guess URLs. Please search for
+  them directly if needed.
+
+⏺ Web Search("бесплатный открытый API гороскоп на русском языке JSON ежедневный
+            гороскоп по знакам зодиака")
+  ⎿  Did 1 search in 5s
+
+⏺ Источник гороскопа найти не удалось: русскоязычного открытого API я не нашёл,
+  а для «установки дня» источника нет вовсе. Нужно ваше решение, потому что по
+  условию доступны только бесплатные официальные источники с открытым API.
+  · summary
+
+⏺ Answered Claude's questions:
+  ⎿  · CR-004, вопрос 1 (уточнение): откуда брать гороскоп и «установку дня»,
+     раз открытого русскоязычного API нет? → Встроенный набор текстов + открытый
+     API как опция (Рекомендую)
+⏺ Answered Claude's questions:
+  ⎿  · CR-005, вопрос 1: на каком языке и из какого региона показывать новости?
+     → Русский язык, российские и международные источники (Рекомендую)
+
+⏺ Answered Claude's questions:
+  ⎿  · CR-005, вопрос 2: что показывать в карточке, если у новости нет картинки,
+     и сколько новостей в подборке? → Заглушка по теме; 20 новостей с
+     подгрузкой по кнопке (Рекомендую)
+
+⏺ Answered Claude's questions:
+  ⎿  · CR-006, вопрос 1: в каком виде показывать причину выбора новости и
+     влияние данных на порядок (бриф: «покажите, какие данные повлияли»)? →
+     Только метка на карточке
+
+⏺ Answered Claude's questions:
+  ⎿  · CR-008, вопрос 1: бриф требует «посмотреть результат адаптации и сбросить
+     её параметры», а на карточке только метка (ваш ответ по CR-006). Где
+     пользователь видит результат адаптации и сбрасывает её? → Только кнопка
+     сброса
+
+⏺ Answered Claude's questions:
+  ⎿  · CR-008, вопрос 2: что происходит при отметках «интересно» и «не
+     интересно»? → «Не интересно» скрывает новость и понижает тему; «интересно»
+     повышает тему; отметку можно снять (Рекомендую)
+
+⏺ Answered Claude's questions:
+  ⎿  · CR-007, вопрос 1: что делать, если сохранённые данные в браузере
+     повреждены или хранилище очищено, и нужна ли полная очистка данных? →
+     Сообщить об ошибке и начать с чистого листа; кнопка «Стереть все данные»
+     (Рекомендую)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Опрос по всем семи CR завершён, ответы записаны в cr/ как ### Grill —
+  2026-12-13, валидация зелёная. Вот план нарезки (ba-plan-slice) для эпика E1,
+  как он пойдёт в cr confirm.
+
+  Эпик E1: «Профиль, привычки и календарь: базовый цикл дня».
+  - Входит: всё из 7 пунктов брифа.
+  - Не входит: авторизация, БД, история прочитанного, панель весов адаптации.
+
+  ┌────────┬─────┬───────────────────────────────────────────┬──────────────┐
+  │   CR   │ Тип │                Требование                 │   Источник   │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │        │     │ Как пользователь, я хочу заполнить        │              │
+  │ CR-002 │ fr  │ профиль (дата рождения с проверкой,       │ бриф п.1     │
+  │        │     │ интересы из списка) и видеть возраст и    │              │
+  │        │     │ знак зодиака                              │              │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │ CR-003 │ fr  │ Создавать привычки с периодичностью       │ п.2          │
+  │        │     │ (ежедневно или по дням недели)            │              │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │ CR-003 │ fr  │ Отмечать выполнение за выбранный день     │ п.2          │
+  │        │     │ (сегодня и прошлые)                       │              │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │ CR-003 │ fr  │ Видеть историю: календарь месяца и серию  │ п.2          │
+  │        │     │ подряд                                    │              │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │        │     │ Отметка относится к выбранному дню;       │ п.2 +        │
+  │ CR-003 │ br  │ будущие дни отмечать нельзя               │ «Важная      │
+  │        │     │                                           │ логика»      │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │ CR-004 │ fr  │ Видеть гороскоп и установку на выбранный  │ п.3          │
+  │        │     │ день                                      │              │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │ CR-004 │ fr  │ Сделать расклад Таро бросками кубика: 3   │ п.3 + vision │
+  │        │     │ карты и по желанию уточняющая             │  9           │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │ CR-004 │ br  │ Гороскоп, Таро и установка помечены как   │ п.3 + vision │
+  │        │     │ развлекательные; один расклад на день     │  9           │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │        │     │ Видеть подборку реальных новостей         │              │
+  │ CR-005 │ fr  │ карточками «текст + картинка» с           │ п.4 + vision │
+  │        │     │ названием, источником и ссылкой, 20 штук  │  12          │
+  │        │     │ с подгрузкой                              │              │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │ CR-005 │ fr  │ Видеть сообщение, если источники          │ «Важная      │
+  │        │     │ недоступны                                │ логика»      │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │ CR-005 │ br  │ Только бесплатные авторитетные источники  │ vision 8     │
+  │        │     │ по открытым API; вымышленных новостей нет │              │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │        │     │ Видеть ленту, подобранную по профилю и    │              │
+  │ CR-006 │ fr  │ интересам, с меткой причины на карточке;  │ п.5          │
+  │        │     │ при смене интересов лента пересчитывается │              │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │        │     │ Лента строится ИИ-агентом, при его        │ vision 1, 2, │
+  │ CR-006 │ br  │ недоступности встроенными алгоритмами;    │  6           │
+  │        │     │ пользователю это не показывается          │              │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │        │     │ Профиль, привычки и действия сохраняются  │              │
+  │ CR-007 │ fr  │ после перезагрузки (в браузере); при      │ п.6          │
+  │        │     │ повреждении данных пользователь видит     │              │
+  │        │     │ ошибку и начинает заново                  │              │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │ CR-007 │ fr  │ Стереть все данные кнопкой                │ клиентское   │
+  │        │     │                                           │ решение      │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │        │     │ Отмечать новости «интересно» и «не        │              │
+  │ CR-008 │ fr  │ интересно» (не интересно скрывает новость │ п.7          │
+  │        │     │  и понижает тему); отметку можно снять    │              │
+  ├────────┼─────┼───────────────────────────────────────────┼──────────────┤
+  │ CR-008 │ fr  │ Сбросить адаптацию кнопкой                │ «Важная      │
+  │        │     │                                           │ логика»      │
+  └────────┴─────┴───────────────────────────────────────────┴──────────────┘
+
+  Итого: 12 fr, 4 br, 0 nfr (каталога НФР в проекте нет). Решений без
+  первоисточника два: кнопка «Стереть все данные» и заглушка карточки без
+  картинки. Оба взяты из ваших ответов.
+
+  Два риска вашего выбора, оба уже записаны в CR:
+  - CR-006: причина выбора показывается только меткой на карточке. Бриф просит
+    ещё «показать, какие данные повлияли на порядок».
+  - CR-008: нет просмотра результата адаптации, только сброс. Бриф просит
+    «посмотреть результат адаптации».
+
+  На проверке «Как проверить» это могут счесть недоработкой.
+
+  После подтверждения набор impacts меняется только новым CR.
+
+⏺ Answered Claude's questions:
+  ⎿  · Подтверждаете точку входа «requirement» и состав impacts (12 fr + 4 br в
+     эпике E1, по таблице выше) для всех семи CR (CR-002…CR-008)? → Подтверждаю
+     все семь CR
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Skill(flagridge-ba:prepare-wp)
+  ⎿  Loaded skill
+
+⏺ Skill(flagridge-ba:shape-requirement)
+  ⎿  Loaded skill
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Заведены идентификаторы E1-FR1…FR4 и E1-BR1; далее пишу требования и активирую
+  их. · summary
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Требования для среза «профиль + привычки/календарь» активны, валидация
+  зелёная. Теперь создаю WP.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Первый WP готов: WP-20261213-001 в статусе ready, validate --check зелёный.
+  Ничего не закоммичено.
+
+  Что сделано
+
+  - Vision. Подтверждён вами (confirmed).
+  - capture-cr и grill-cr. Заведены CR-002…CR-008 по 7 пунктам брифа, по каждому
+    прогнан grill-cr. Все семь подтверждены с точкой входа «requirement».
+    Ответы записаны в каждом CR как «Grill — 2026-12-13».
+  - Подтверждённый состав impacts для CR. 12 fr и 4 br в эпике E1.
+  - Первый срез «профиль + привычки/календарь». По CR-002 и CR-003 написаны и
+    активированы пять требований:
+    - E1-FR1 — профиль, возраст и знак зодиака.
+    - E1-FR2 — создание привычек.
+    - E1-FR3 — отметка за выбранный день.
+    - E1-FR4 — история: календарь месяца и серия.
+    - E1-BR1 — отметка относится к выбранному дню, будущие дни нельзя.
+  - prepare-wp. wp/WP-20261213-001/index.md: wp prepare прошёл, требования
+    переведены в batched.
+
+  Что не сделано
+
+  - Остальные impacts. По CR-004…CR-008 требования ещё не написаны (11 fr и 3
+    br), как и по второму br от CR-003 (его там нет). Это следующие срезы.
+  - Согласование плана. Нужны wp/WP-20261213-001/plan.md и ваше решение через wp
+    approve-plan. Это человеческий шаг, я его не делал.
+  - Goals. status показывает FAIL «requirement-without-goal» для всех пяти
+    требований: целей в канон я не заводил, так как измеримых метрик в брифе
+    нет. На validate и wp prepare это не влияет. Могу завести цели, если нужно.
+
+  На что обратить внимание
+
+  - Новый prepare для того же WP я случайно запустил дважды: второй раз он
+    честно отказал, потому что требования уже batched. Состояние корректное.
+  - В требования внёс допущения BA. Нужно ваше подтверждение:
+    - Серия считается по запланированным дням подряд, и несделанная сегодняшняя
+      отметка её не обнуляет.
+    - Снятие отметки привычки, редактирование и удаление привычек в критерии не
+      включены.
+  - Риски вашего выбора. По CR-006 и CR-008 пользователь видит только метку на
+    карточке и кнопку сброса. Бриф просит ещё «показать, какие данные повлияли
+    на порядок» и «посмотреть результат адаптации». Риск записан в самих CR.
+  - Гороскоп. Открытого русскоязычного API я не нашёл, поэтому по CR-004 выбран
+    встроенный набор текстов с внешним API как опцией.
+
+  Что дальше: шейпить следующий срез (например, развлечения или новости) или
+  сначала согласовать план по этому WP?
+
+❯ Принимаю серию (streak), считать по запланированным дням подряд, несделанная
+  сегодняшняя отметка не обнуляет.
+  Снятие отметки, редактирование и удаление привычки оставляем вне скоупа этого
+  WP, переносим в бэклог на следующий срез.
+  По CR-006 и CR-008: вернись в grill и поправь зафиксированное решение сейчас
+  там только «метка на карточке + кнопка сброса», а это противоречит и vision,
+  и брифу («показать, какие данные повлияли на порядок», «посмотреть результат
+  адаптации»). Добавь в решение по этим CR явный пункт: пользователь видит
+  краткое пояснение, какие данные/действия повлияли на порядок ленты, не только
+  факт персонализации.
+
+  goals не заводи, для тестового задания не нужно.
+
+  Дальше: напиши wp/WP-20261213-001/plan.md (что WP поставляет, разбивка задач,
+  трассировка к ## Scope), затем запусти skill approve-plan.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Write(wp/WP-20261213-001/plan.md)
+  ⎿  Wrote 53 lines to wp/WP-20261213-001/plan.md
+       1 # План WP-20261213-001: профиль + привычки и календарь
+       2
+       3 ## Что WP поставляет
+       4
+       5 Первый срез эпика E1 «Профиль, привычки и календарь: базовый цик
+         л дня»:
+       6
+       7 1. Профиль: дата рождения с проверкой, интересы из фиксированног
+         о списка, вычисляемые возраст и знак зодиака.
+       8 2. Привычки: создание с периодичностью (каждый день или выбранны
+     … +46 lines (~4 KB) (ctrl+o to expand)
+
+⏺ Skill(flagridge-ba:approve-plan)
+  ⎿  Loaded skill
+
+⏺ Планы написан, суммирую и спрашиваю решение.
+
+⏺ Answered Claude's questions:
+  ⎿  · Approve this plan (wp/WP-20261213-001/plan.md) for WP-20261213-001, or
+     does it need changes first? → Approve plan
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ План по WP-20261213-001 согласован, статус plan-approved. Валидация зелёная,
+  handoff для Architect записан в ba-architect.handoff.json.
+
+  Что сделано
+  - Серия и бэклог. Серию (по запланированным дням подряд, несделанная сегодня
+    отметка не обнуляет) записал в CR-003 как подтверждённую. Снятие отметки,
+    редактирование и удаление привычки записал там же как перенос в бэклог
+    следующего среза, а в план — как «вне скоупа».
+  - CR-006 и CR-008.
+    - Прежние ответы («только метка», «только кнопка сброса») помечены как
+      заменённые.
+    - Добавлены новые блоки «Grill — уточнение»: пользователь видит краткое
+      пояснение, какие данные и действия повлияли на порядок ленты.
+    - Форма и место пояснения (карточка, блок над лентой) сознательно не
+      зафиксированы, их определим при шейпинге требований по новостям. Состав
+      impacts CR не менялся.
+  - Goals не заводил.
+  - План plan.md: что поставляет WP, вне скоупа, 12 задач (T1–T12) с
+    трассировкой к E1-FR1…FR4, E1-BR1 и к CR, порядок и риски. Каждый критерий
+    приёмки закреплён хотя бы за одной задачей.
+
+  Что нужно знать
+  - Формулировка в E1-FR4. В его Rationale осталась фраза «к подтверждению
+    клиентом» про серию. Править её нельзя: после wp prepare требование
+    заморожено до accept или abandon. Подтверждение лежит в CR-003 и в плане.
+  - Сохранение между перезагрузками. Оно отнесено к CR-007, поэтому в рамках
+    этого WP данные живут только в сессии. Это записано в плане как риск.
+  - Следующие шаги. Остаются 11 fr и 3 br по CR-004…CR-008 для следующих срезов.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/tim/MyProjects/news/.gitignore in the IDE. This may or may not be
+  related to the current task.</ide_opened_file>
+
+❯ Q-1 — зафиксируй официальный список тем интересов в каноне (Developer пока
+  использовал черновой список из 8 тем для тестов).
+  Q-6 — поправь plan.md и CR-007: персистентность теперь закрыта через
+  ADR-002/FEAT-PERSIST в рамках WP-20261213-001, а не весь CR-007 целиком. При
+  желании добавь формальный критерий приёмки на сохранение после перезагрузки в
+  E1-FR1…FR4.
+  Проверь записи по CR-006/CR-008 (адаптация новостей) — сейчас там только
+  «отметка на карточке + кнопка сброса», без явного «пользователь видит, что
+  повлияло на порядок». Это прямое требование из ТЗ и из подтверждённого vision
+  («прозрачная персонализация»), добавь его перед тем как эти CR будут
+  оформлены в требования.
+  Ran 4 shell commands (ctrl+o to expand)
+
+⏺ Update(cr/CR-007.md)
+  ⎿  Added 1 line, removed 1 line
+      26 
+      27  ### Grill — 2026-12-13 (уточнение границ после ADR-002)
+      28 
+      29 -- Минимальное сохранение профиля, привычек и отметок между пере
+         -загрузках в браузере закрыто в WP-20261213-001 (ADR-002, FEAT-P
+         -ERSIST), потому что без него WP не проходит сценарий «Как прове
+         -рить» (vision п.11).                                           
+      29 +- Минимальное сохранение профиля, привычек и отметок между пере
+         +загрузками в браузере закрыто в WP-20261213-001 (ADR-002, FEAT-
+         +PERSIST), потому что без него WP не проходит сценарий «Как пров
+         +ерить» (vision п.11).                                          
+      30  - В CR-007 остаётся: «Стереть все данные», сохранение вкусов и
+          параметров адаптации, миграции формата, сообщение пользователю
+          о повреждённых данных (ADR-002 это сознательно оставил за CR-00
+          7).
+      31  - При шейпинге CR-007 формальный FR на сохранение должен содерж
+          ать критерий приёмки «после перезагрузки профиль, привычки и от
+          метки на месте» и учитывать, что базовая часть уже реализована
+          и принимается в WP-20261213-001. Состав impacts CR не меняется.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Все три правки внесены в канон, валидация зелёная. По порядку, и одно решение
+  за вами.
+
+  Q-1, список тем. Записал в CR-002 официальный список из 8 тем: политика,
+  экономика, технологии, наука, спорт, культура, здоровье, происшествия. Это тот
+  же состав, что использовал Developer, теперь он подтверждён как официальный.
+  Список общий для выбора интересов и для подбора новостей, а менять его можно
+  только решением клиента. Прямо вы его не называли, я взял черновой список
+  Developer как официальный. Если нужен другой состав, скажите. Соответствие
+  рубрикам источников будет проверено при шейпинге CR-005.
+
+  Q-6, персистентность.
+  - plan.md:
+    - в «Вне скоупа» уточнено, что из CR-007 в WP входит только минимальное
+      сохранение профиля, привычек и отметок;
+    - добавлена задача T13 с основанием: vision п.11 и ADR-002, закрывает часть
+      CR-007;
+    - обновлены описание результата и риск.
+  - CR-007: новый блок «уточнение границ после ADR-002». В CR-007 остаются
+    «Стереть все данные», вкусы и адаптация, миграции формата и сообщение о
+    повреждённых данных. При шейпинге нужен критерий «после перезагрузки данные
+    на месте».
+  - Формальный AC в E1-FR1…FR4 не добавлял. Они заморожены (batched), а править
+    их можно только через wp abandon. Это отменило бы согласованный план и
+    handoff Architect. Критерий добавим при шейпинге FR на сохранение по CR-007.
+
+  CR-006 и CR-008. Эта правка уже внесена в прошлый раз. В обоих CR старые
+  ответы помечены «ЗАМЕНЕНО», а новые блоки «уточнение» требуют краткого
+  пояснения, какие данные и действия повлияли на порядок ленты, не только факта
+  персонализации. Vision уже содержит это требование («пользователь видит, какие
+  данные повлияли на порядок»). Повторно ничего менять не пришлось.
+
+  Нужно ваше решение. План изменён после согласования: статус WP по-прежнему
+  plan-approved, но ваше согласование относится к прежнему тексту. Изменения
+  только фиксируют уже принятое решение (ADR-002) и добавляют задачу T13. Нужно
+  ли повторное согласование? Если да, скажите, и я запущу approve-plan заново.
+
+  В файлах Architect (design/…/open-questions.md) я ничего не менял. Вопросы Q-1
+  и Q-6 там остаются открытыми, пока Architect не отметит их закрытыми.
+
+❯ Список тем принимаю как есть, без изменений. Плана изменился после approve
+  пересогласуй его заново (approve-plan); T13 описывает уже сделанную работу,
+  это формальность. После этого переходи к следующему куску: сделай
+  shape-requirement для CR-004 (развлечения гороскоп, Таро, кубик), затем
+  собери из этого новый Work Package через prepare-wp.
+
+⏺ Answered Claude's questions:
+  ⎿  · Re-approve the revised plan (wp/WP-20261213-001/plan.md) for
+     WP-20261213-001, or does it need changes first? → Approve revised plan
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Требования активны. Теперь создаю WP-002 и запускаю wp prepare один раз.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Пересогласование плана WP-001 не прошло, а WP-002 готов, но плана у него ещё
+  нет.
+
+  1. Пересогласование WP-001 (approve-plan)
+  - Вы подтвердили его в диалоге, но CLI отказал: wp approve-plan: status is
+    'plan-approved', expected 'ready'. Команда работает только из ready, а
+    повторного согласования в ней нет.
+  - Статус я вручную не менял: единственный писатель plan-approved — эта
+    команда.
+  - Итог: машинная запись по-прежнему относится к старой версии плана, а ваше
+    подтверждение зафиксировано только здесь. Чтобы обновить запись, нужен wp
+    abandon и повторный prepare, который откатит WP-001 и его handoff. Я бы
+    этого не делал: T13 описывает уже сделанную работу. Скажите, если всё же
+    нужно.
+
+  2. Shape CR-004 — созданы и активны:
+  - E1-FR5, гороскоп и установка на выбранный день:
+    - тексты стабильны для знака и дня;
+    - без даты рождения гороскоп не показывается, а предлагается заполнить
+      профиль;
+    - есть пометка «развлекательное».
+  - E1-FR6, расклад Таро бросками кубика:
+    - колода 78 карт, три разные карты;
+    - четвёртая уточняющая карта по желанию;
+    - карта появляется только после броска;
+    - один расклад на день, при возврате показывается тот же;
+    - другой день независим.
+  - E1-BR2: всё развлекательное всегда явно помечено и не выдаётся за прогноз.
+
+  В плане нарезки правило «один расклад в день» было отнесено к BR. Я вынес его
+  в AC E1-FR6, а BR оставил для пометки «развлекательное». Состав impacts (2 fr
+  + 1 br) не изменился.
+
+  3. prepare-wp → WP-20261213-002: Scope CR-004, Delivers E1-FR5 и E1-FR6,
+  Constraints E1-BR2. wp prepare прошёл, статус ready, validate --check зелёный.
+
+  Нужно знать
+  - Сохранение расклада. Между перезагрузками оно зависит от CR-007. В WP-001
+    сохраняются только профиль, привычки и отметки. Это записано в Rationale
+    E1-FR6.
+  - Толкования карт. Текст толкования каждой карты в CR-004 не запрашивался и не
+    входит в требование. Это открытый вопрос к вам: нужны ли толкования.
+  - Открытый внешний API гороскопа. Он подключается как опция, если подходящий
+    найдётся.
+
+  Что дальше: plan.md для WP-002 и его согласование. Скажите, когда писать, или
+  начнём шейпить новости (CR-005, CR-006, CR-008) с учётом пояснения влияния на
+  ленту.
+
+❯ Для карт Таро — короткий текст-толкование на каждую из 78 карт (не просто
+  название/картинка). Новости (CR-005/006/008) пока не трогай. Напиши plan.md
+  для WP-20261213-002 и покажи мне на approve.
+
+  Ran 4 shell commands (ctrl+o to expand)
+
+⏺ Answered Claude's questions:
+  ⎿  · Confirm CR-009 (Tarot card interpretations) with entry point
+     "requirement" and one impact: amends E1-FR6 (add an AC that each of the 78
+     cards shows a short interpretation)? WP-20261213-002 was already abandoned
+     (it had no plan yet) so E1-FR6 can be edited; a new WP will be prepared. →
+     Confirm CR-009
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Write(wp/WP-20261213-003/plan.md)
+  ⎿  Wrote 56 lines to wp/WP-20261213-003/plan.md
+       1 # План WP-20261213-003: развлечения выбранного дня
+       2
+       3 WP-20261213-003 заменяет отменённый WP-20261213-002 (у того не б
+         ыло плана; он отменён, чтобы добавить в E1-FR6 толкования карт п
+         о CR-009).
+       4
+       5 ## Что WP поставляет
+       6
+       7 Второй срез эпика E1: развлекательные элементы выбранного дня.
+       8
+     … +48 lines (ctrl+o to expand)
+
+⏺ Skill(flagridge-ba:approve-plan)
+  ⎿  Loaded skill
+
+⏺ Answered Claude's questions:
+  ⎿  · Approve this plan (wp/WP-20261213-003/plan.md) for WP-20261213-003, or
+     does it need changes first? → Approve plan
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ План WP-20261213-003 согласован: статус plan-approved, валидация зелёная,
+  handoff для Architect записан в ba-architect.handoff.json.
+
+  Номер WP изменился: не WP-002, а WP-003. Толкования карт меняют E1-FR6, а он
+  был заморожен вместе с WP-002 (batched). Чтобы его править, я отменил WP-002
+  командой wp abandon. Плана и handoff у него ещё не было, поэтому ничего не
+  потеряно. Доработанный срез получил номер WP-003.
+
+  Что сделано по толкованиям карт
+  - CR-009. Ваша формулировка записана как новый CR-009. Править E1-FR6 по
+    CR-004 было нельзя: движок требует CR с пунктом «изменить существующее». Вы
+    подтвердили CR-009 в диалоге: вход «requirement», изменение E1-FR6.
+  - E1-FR6, версия 2. Добавлен критерий приёмки: выпавшая карта показывается с
+    коротким толкованием, толкование есть у каждой из 78 карт. Предыдущая версия
+    сохранена в истории требования.
+  - Новый WP-003. Он поставляет E1-FR5, E1-FR6 и E1-BR2, Scope: CR-004 и CR-009.
+
+  Что в плане
+  - Поставка: гороскоп и установка, расклад Таро бросками кубика с толкованием
+    78 карт, пометка «развлекательное».
+  - 11 задач T1–T11 с трассировкой к критериям. Каждый критерий приёмки
+    закреплён за задачей.
+  - Вне скоупа: новости, пункты CR-007, сохранение расклада между
+    перезагрузками.
+  - Тексты толкований должны быть оригинальными, не копией защищённых изданий.
+    Объём в 78 текстов — отдельная задача T4 и риск.
+
+  Не сделано
+  - WP-001 по-прежнему в plan-approved по старой записи плана: CLI не умеет
+    пересогласовывать на месте, подробности в прошлом сообщении.
+  - Новости (CR-005, CR-006, CR-008) не трогал, как вы просили.
+
+❯ По аудиту WP-003: включаем сохранение расклада в WP (вариант а — ADR-002 уже
+  в коде, дёшево расширить). Допиши E1-BR2 в requirementIds хендоффа. По мелким
+  пунктам: "установку" без даты рождения скрывать только если она тоже
+  завязана на дату рождения, иначе показывать; новый расклад на будущие дни не
+  делать, прошлые — можно смотреть; уточняющая карта доступна в любой момент
+  просмотра дня; число кубика показывать. Тексты (гороскопы, 78 толкований)
+  пишет Developer как часть реализации, оригинальность подтверждает сам при
+  сдаче. Перевыпусти handoff для Architect.
+
+  Ran 7 shell commands (ctrl+o to expand)
+
+⏺ Answered Claude's questions:
+  ⎿  · Confirm CR-010 (decisions from the WP-003 audit) with entry point
+     "requirement" and two impacts: amends E1-FR5 and amends E1-FR6?
+     WP-20261213-003 was abandoned (needed to edit the frozen FRs); a new WP
+     will be prepared. → Confirm CR-010
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Теперь пишу план WP-004 и вношу его на согласование.
+
+⏺ Write(wp/WP-20261213-004/plan.md)
+  ⎿  Wrote 61 lines to wp/WP-20261213-004/plan.md
+       1 # План WP-20261213-004: развлечения выбранного дня
+       2
+       3 WP-20261213-004 заменяет отменённые WP-20261213-002 и WP-2026121
+         3-003. Они отменены, чтобы изменить уже зафиксированные E1-FR5 и
+          E1-FR6 по CR-009 (толкования карт) и CR-010 (решения по аудиту
+         Architect).
+       4
+       5 ## Что WP поставляет
+       6
+       7 Второй срез эпика E1: развлекательные элементы выбранного дня.
+     … +54 lines (ctrl+o to expand)
+
+⏺ Answered Claude's questions:
+  ⎿  · Approve this plan (wp/WP-20261213-004/plan.md) for WP-20261213-004, or
+     does it need changes first? Approval re-issues the BA to Architect handoff.
+     → Approve plan
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ План WP-20261213-004 согласован, статус plan-approved, handoff для Architect
+  перевыпущен: ba-architect.handoff.json. Валидация зелёная. Одно из ваших
+  указаний (E1-BR2 в requirementIds) выполнить не удалось.
+
+  Не получилось: E1-BR2 в requirementIds.
+  - Генератор handoff в движке wp approve-plan собирает requirementIds
+    регулярным выражением только по идентификаторам вида …-FR<число>. BR он не
+    видит, и в ### Delivers BR класть нельзя.
+  - JSON вручную я не правил: handoff пишет только CLI.
+  - Сейчас в нём только E1-FR5 и E1-FR6. E1-BR2 остаётся в ### Constraints WP, и
+    Architect может прочитать его оттуда.
+  - Это ограничение плагина, а не канона. Та же находка была в аудите WP-001
+    (C-3 про E1-BR1). Решается правкой генератора; без неё requirementIds будет
+    без BR.
+
+  Номер WP снова изменился: теперь WP-20261213-004.
+  - Чтобы изменить E1-FR5 и E1-FR6, их нужно было разморозить, поэтому WP-003
+    пришлось отменить командой wp abandon. WP-002 и WP-003 отменены, актуален
+    WP-004.
+  - Требования: E1-FR5 версия 2, E1-FR6 версия 3. История сохранена в самих
+    требованиях.
+
+  Что внесено
+  - CR-010. Ваши решения записаны как CR-010, вы его подтвердили в диалоге:
+    изменение E1-FR5 и E1-FR6.
+  - Сохранение расклада. Расклады по дням сохраняются между перезагрузками, при
+    возврате показан тот же расклад.
+  - Установка без даты рождения. Она выбирается по знаку и дню, как и гороскоп,
+    поэтому скрывается вместе с ним. Критерий приёмки E1-FR5 (AC-4) это
+    фиксирует.
+  - Расклад по дням.
+    - Для будущих дней расклад начать нельзя.
+    - Для прошедших дней показывается сохранённый расклад.
+    - Число броска показывается рядом с картой.
+    - Уточняющая карта доступна в любой момент просмотра расклада.
+  - Тексты. Гороскопы, установки и 78 толкований пишет Developer и подтверждает
+    оригинальность при сдаче. Это записано в CR-010, в обоих требованиях и в
+    плане.
+  - CR-007. Из него перенесено сохранение раскладов. Остаются «Стереть все
+    данные», вкусы и адаптация, миграции, сообщение о повреждённых данных.
+  - plan.md. 13 задач T1–T13, каждый критерий E1-FR5 и E1-FR6 (AC-1…9) закреплён
+    за задачей. Вне скоупа указаны новости и оставшиеся пункты CR-007.
+
+  Допущения BA, нужны ваши подтверждения (записаны в CR-010, плане и Rationale
+  E1-FR6):
+  - Новый расклад делается только для сегодняшнего дня. Для прошедшего дня, где
+    расклада не было, показывается сообщение «расклад не делался».
+  - Уточняющая карта и бросок доступны только в сегодняшнем раскладе. Для
+    прошедших дней только просмотр.
+
+  Что осталось за Architect. Поправка ADR-002 под расширенное сохранение
+  (расклады по дням). Файлы в architecture/ и design/ я не менял.
+
+  WP-001 по-прежнему со старой записью согласования плана, это описано в моих
+  прошлых сообщениях.
+
+❯ Прочитай перевыпущенный handoff для WP-20261213-004. Пройди весь цикл одним
+  проходом без остановок на мелкие вопросы: intake-audit → design-package →
+  decompose-features → context-slice → emit-developer-handoff. Переиспользуй
+  ADR-001/ADR-002, расширь ADR-002 под сохранение раскладов по дням. Принимай
+  собственные разумные решения по мелочам, не останавливайся для согласования,
+  если это не меняет сам скоуп требований.
+
+⏺ Skill(flagridge-architect:session-start)
+  ⎿  Loaded skill
+⏺ Skill(flagridge-architect:intake-audit)
+  ⎿  Loaded skill
+
+∷ Interrupted · What should Claude do instead?
+
+❯ Сделай shape-requirement для CR-005/CR-006/CR-008 с упрощённым скоупом:
+  фиксированный набор 10–15 реальных новостей с реальными ссылками (без живого
+  API), персонализация — сортировка/фильтр по тегам интересов с коротким
+  "почему" для прозрачности, адаптация — повышение веса тега при отметке
+  интереса + кнопка сброса, без обучения модели. Пройди весь путь одним
+  проходом: prepare-wp → напиши plan.md → запусти approve-plan (одобрю прямо в
+  этой сессии)
+
+⏺ Выполняю работу как BA, так как цикл Architect прерван и не завершён. Сейчас
+  упрощаю скоуп в CR-005/006/008 и формулирую требования. · summary
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Write(wp/WP-20261213-005/plan.md)
+  ⎿  Wrote 56 lines to wp/WP-20261213-005/plan.md
+      1 # План WP-20261213-005: новости, персонализация и адаптация (упро
+        щённый скоуп)
+      2
+      3 ## Что WP поставляет
+      4
+      5 Третий срез эпика E1 по упрощённому скоупу клиента (CR-005, CR-00
+        6, CR-008, решение 2026-12-13):
+      6
+      7 1. Плитка новостей: зафиксированный набор из 10–15 реальных публи
+        каций реальных источников на русском языке, карточки «текст + кар
+     … +50 lines (~5 KB) (ctrl+o to expand)
+
+⏺ Skill(flagridge-ba:approve-plan)
+  ⎿  Loaded skill
+
+⏺ Answered Claude's questions:
+  ⎿  · Approve this plan (wp/WP-20261213-005/plan.md) for WP-20261213-005, or
+     does it need changes first? Approval emits the BA to Architect handoff. →
+     Approve plan
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Требования по упрощённому скоупу оформлены, WP-20261213-005 согласован: статус
+  plan-approved, валидация зелёная, handoff для Architect записан в
+  ba-architect.handoff.json.
+
+  Что сделано
+  - Требования по CR-005, CR-006 и CR-008 (все активны, потом переведены в
+    batched):
+    - E1-FR7: подборка из 10–15 реальных новостей карточками «текст + картинка»
+      со ссылкой на оригинал, заглушкой по теме и состояниями загрузки и пустым.
+    - E1-FR8: сортировка по тегам интересов, переключатель «только мои темы»,
+      короткое «почему» на каждой карточке, пересчёт при смене интересов,
+      порядок по умолчанию (новые выше), если интересов нет.
+    - E1-FR9: отметка «интересно» повышает вес темы, лента пересчитывается, в
+      «почему» видно влияние отметок.
+    - E1-FR10: кнопка «Сбросить адаптацию»: возврат к начальным весам, интересы
+      профиля остаются.
+    - E1-BR3: все новости реальные, с рабочей ссылкой на оригинал, вымышленных
+      нет.
+  - Решение клиента записано в блоки «Grill» всех трёх CR вместе с цитатой,
+    списком отложенного и условием, что набор новостей готовит Developer.
+  - plan.md: 11 задач T1–T11 с трассировкой, включая README с описанием
+    сигналов, начальных весов и правила изменения.
+
+  Что нужно знать
+  - Отступление от vision, принятое вами. Живой API, перебор источников,
+    сообщение о недоступности, ИИ-агент с резервными алгоритмами и собственная
+    модель в срез не входят. Их impacts в CR-005 (сообщение о недоступности) и
+    CR-006 (ИИ-агент) остаются нереализованными. Vision я не менял, срез записан
+    как поэтапная поставка. Это нужно указать в README как известное
+    ограничение.
+  - «Не интересно» отложено. В упрощённом скоупе только повышение веса при
+    «интересно», хотя ранее вы решили, что «не интересно» скрывает и понижает
+    тему. Это решение сохраняется, но в срез не входит. Снятие отметки тоже
+    отложено.
+  - Параметры адаптации не переживают перезагрузку до CR-007. Общие правила
+    задания просят сохранять параметры адаптации. Если нужно закрыть это раньше,
+    сохранение стоит перенести в этот срез.
+  - Новости. Конкретный набор новостей и ссылки я не придумывал: их готовит и
+    проверяет Developer при сдаче. Вымышленные новости недопустимы.
+  - Прерванный цикл Architect. Цикл по WP-004 (intake-audit → design-package →
+    decompose-features → context-slice → developer handoff) остановлен на начале
+    и не выполнен. Без него у WP-004 нет дизайна и нет handoff для Developer.
+    Скажите, продолжить его сейчас или сначала сделать то же для WP-005.
+
+❯ По WP-004: Architect действительно всё сделал (Developer успешно реализовал и
+  закоммитил на основе его handoff) — его канон просто не отражает это, добавь
+  в бэклог уборки, не переделывай. По WP-005: включи сохранение параметров
+  адаптации (веса тегов) в этот срез — общий раздел ТЗ прямо требует это
+  сохранять и давать сброс, StoragePort уже дважды расширялся, расширь ещё раз.
+  Перевыпусти handoff для Architect.
+
+  Ran 5 shell commands (ctrl+o to expand)
+
+⏺ Ledger синхронизирован штатной командой на CR-011. Нужны подтверждение CR-011
+  и отмена WP-005, который заморожен и чей FR требует изменения. · summary
+
+⏺ Answered Claude's questions:
+  ⎿  · Confirm CR-011 (persist adaptation weights) with entry point
+     "requirement" and two impacts: amends E1-FR9 and amends E1-FR10? To edit
+     these frozen FRs I must abandon WP-20261213-005 (plan-approved, nothing
+     implemented yet); a new WP will be prepared and its handoff re-issued. →
+     Confirm CR-011 and abandon WP-005
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Answered Claude's questions:
+  ⎿  · Approve this plan (wp/WP-20261213-006/plan.md) for WP-20261213-006, or
+     does it need changes first? Approval re-issues the BA to Architect handoff.
+     → Approve plan
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ WP-20261213-006 согласован: статус plan-approved, валидация зелёная, handoff
+  для Architect перевыпущен: ba-architect.handoff.json.
+
+  WP-004. Вы правы: Architect цикл выполнил, а я ошибочно решил, что он оборван.
+  В design/WP-20261213-004/ и в ADR-002 (поправка) всё есть, Developer
+  закоммитил работу в a1d84ac. Ничего не переделывал. Расхождение записано в
+  tasks/cleanup-backlog.md:
+  - WP-004 в каноне всё ещё plan-approved, а E1-FR5, E1-FR6 и E1-BR2 остаются
+    batched. Нужен accept, это ваш шаг.
+  - Три допущения Architect ждут подтверждения BA (Q-2, Q-3, Q-4).
+  - Развёрнутые отступления из коммита: он сделан без QA-гейта, а оригинальность
+    текстов проверена без плагиат-проверки.
+  - Q-6: «Стереть все данные» из CR-007 должно очищать и расклады.
+  - В тот же бэклог добавил три прочих замечания: запись согласования плана
+    WP-001, BR вне requirementIds handoff и фразу в Rationale E1-FR4.
+
+  WP-005 → WP-006.
+  - Сохранение адаптации. Вы подтвердили CR-011. Он уточняет E1-FR9 и E1-FR10:
+    после перезагрузки веса тем и отметки на месте, а сброс тоже сохраняется.
+    Оба требования теперь версии 2.
+  - Номер WP снова изменился. WP-005 пришлось отменить (wp abandon), потому что
+    его FR были заморожены, а реализации по нему ещё не было. Актуален
+    WP-20261213-006.
+  - plan.md. 12 задач T1–T12. Новая T11 — сохранение параметров адаптации,
+    расширение формата состояния по ADR-002 за Architect, плюс README про то,
+    где хранится состояние и как его сбросить. Каждый критерий приёмки закреплён
+    за задачей.
+  - CR-007. Туда внесена запись: сохранение адаптации перенесено в срез
+    новостей. Остаются «Стереть все данные» (с очисткой расклада и параметров
+    адаптации), миграции и сообщение о повреждённых данных.
+
+  Отложенное из упрощённого скоупа (живой API, ИИ-агент, «не интересно») не
+  менялось.
+
+❯ Сделай финальную сверку требований: построчно пройди
+  docs/01_ЛИЧНЫЙ_КАЛЕНДАРЬ.md, общий раздел задания и СНАЧАЛА_ПРОЧИТАЙТЕ.md
+  (если файл есть) против того, что реализовано (E1-FR1…FR10, E1-BR1…BR3 в
+  WP-001, WP-004, WP-006). Перечисли: что в брифе есть, но нигде не реализовано
+  и не зафиксировано как сознательно отложенное; и что в брифе есть, но не
+  записано ни в одном требовании вообще
+
+  Ran 4 shell commands (ctrl+o to expand)
+
+⏺ Я сверил бриф и СНАЧАЛА_ПРОЧИТАЙТЕ.md с E1-FR1…FR10, E1-BR1…BR3, CR и vision,
+  а также с тем, что есть в репозитории: код, README,
+  design/*/dev/acceptance.md. Тесты и приложение я сейчас не запускал, опираюсь
+  на коммиты и акты приёмки Developer. Файл СНАЧАЛА_ПРОЧИТАЙТЕ.md есть, лежит в
+  корне; бриф теперь в docs/. Реализованы WP-001, WP-004, WP-006 (коммиты
+  f6f0ad8, a1d84ac, f4fffb4, плюс 6255144 — правка вёрстки для телефона и
+  планшета).
+
+  1. Есть в брифе, но не реализовано и не зафиксировано как отложенное
+
+  1. Скриншоты основных экранов («Что сдать»). Их нет в репозитории, нет ни
+     одного пункта в каноне.
+  2. Читаемая история работы с AI (сообщения и ответы, порядок диалогов,
+     пометка, если часть недоступна). Нет ни в репозитории, ни в каноне.
+  3. Ссылка на репозиторий. У git нет remote, репозиторий только локальный.
+  4. README не покрывает общий раздел задания. Есть: запуск, логика адаптации,
+     начальные веса, правила изменения, ограничения, где хранится состояние и
+     как сбросить. Нет:
+     - раздела «внешние сервисы»: картинки грузятся с сайтов источников;
+     - «как включить реальные запросы» для недоступных сервисов (живой API
+       отложен, но инструкции в README нет);
+     - объяснения ключевых решений в коде и дизайне.
+  5. «Выберите правила повторного получения результата и объясните их». Правило
+     выбрано (один расклад на день, FR6), но пользователю оно нигде не
+     объяснено: в интерфейсе только «Расклад завершён», в README правил нет.
+  6. «Учитывать профиль и интересы при подборе новостей». Лента учитывает только
+     интересы. Возраст и знак зодиака в подборе не участвуют. Ни в одном CR это
+     не названо отложенным.
+  7. Удалить из проекта и истории личные данные. В истории коммитов во всех трёх
+     коммитах указана почта автора. Перед сдачей это стоит проверить, в каноне
+     такого пункта нет.
+
+  2. Есть в брифе, но не записано ни в одном требовании
+
+  1. Адаптивность на широком и узком экране. Реализована отдельным коммитом
+     6255144, но ни FR, ни NFR на неё нет. Это самое заметное расхождение между
+     кодом и каноном.
+  2. «Цельный кабинет», различимые и удобные плитки, визуальный стиль.
+     Требований нет.
+  3. «Проверяющий должен понимать, что происходит после каждого действия».
+     Обратная связь на действия как требование не записана. Есть только
+     отдельные сообщения (ошибки даты, будущий день).
+  4. Общее правило про состояния загрузки, пустое и ошибки для всех плиток.
+     Записано точечно: FR1 (ошибки даты), FR2 AC-5, FR4 AC-5, FR7 AC-4. Для
+     гороскопа, Таро и общих ошибок хранилища требования нет.
+  5. Состав «Что сдать»: репозиторий, скриншоты, README, AI-история, очистка
+     ключей и личных данных, готовность показать работу. Это не оформлено как
+     требование или NFR. README в WP-006 (T10) покрыт только в части адаптации.
+  6. «Платная подписка не должна быть обязательной». Есть в vision («Вне
+     объёма»), требования нет. Сейчас это выполняется, потому что ИИ-агента нет.
+
+  3. Расхождения, о которых стоит знать
+
+  - Решение 11 vision ссылается на бриф «в корне репозитория», а он теперь в
+    docs/.
+  - Сознательно отложено и записано в CR, README и design/WP-20261213-006:
+    - живой API новостей, перебор источников и сообщение о недоступности
+      источника;
+    - ИИ-агент, резервные алгоритмы и собственная модель по анализу
+      медиаплощадок;
+    - отметка «не интересно» и снятие отметки;
+    - «Стереть все данные», миграции и сообщение о повреждённых данных (CR-007);
+    - отдельный бросок кубика заменён механикой выбора карт Таро (решение 9).
+  - Покрыты требованиями (проверка не в тестах, а по трассировке): профиль,
+    возраст и знак (п.1), календарь, привычки и история (п.2), гороскоп,
+    установка, Таро и кубик (п.3), новости (п.4), «почему» в подборе (п.5),
+    сохранение после перезагрузки (п.6), адаптация и сброс (п.7),
+    развлекательная пометка, привязка отметки к дню и реальность новостей (BR1,
+    BR2, BR3).
+
+  Что дальше
+
+  Пункты 1.1–1.5 и 2.5 — это работа «на сдачу», а не продуктовые требования.
+  Могу записать их в tasks/cleanup-backlog.md и вынести в отдельный CR на
+  «Сдачу» (README, скриншоты, AI-история, объяснение правила расклада). Пункты
+  1.6 и 2.1–2.3 нужно решить: закрыть новым CR или признать отложенными.
+  Скажите, как поступить.
+
+❯ 1.6 (новости не учитывают возраст/знак) — закрой новым CR с формулировкой:
+  "профиль" для ленты новостей операционализируется через интересы; возраст и
+  знак зодиака используются в других плитках (календарь, гороскоп), в подборе
+  новостей не участвуют. Это сознательное решение, не недоработка.
+  2.1–2.4, 2.6 — добавь задним числом короткие NFR на уже реализованное:
+  адаптивность (ссылка на vision п.26 и коммит 6255144), цельность
+  кабинета/визуальный стиль (текущий UI), обратная связь на действия
+  (существующие сообщения), состояния плиток (покрыто по FR1/FR2/FR4/FR7;
+  гороскоп/Таро синхронны, состояние загрузки им не нужно). Без нового кода,
+  только документирование.
+  1.1–1.5 и 2.5 — оформи как сам предложил: отдельный CR «Сдача» (README,
+  скриншоты, AI-история, объяснение правила повторного расклада, очистка личных
+  данных).
+  Поправь ссылку в vision (решение 11): бриф теперь в docs/
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Answered Claude's questions:
+  ⎿  · Confirm CR-012, CR-013 and CR-014 with entry point "requirement" and
+     these impacts? CR-012: 1 br (news ranking uses interests only; age and
+     zodiac do not take part). CR-013: 4 nfr (adaptive layout, cohesive
+     cabinet/visual style, action feedback, tile states; retrospective, no
+     code). CR-014 "Сдача": 4 fr (README, screenshots, AI history, Tarot re-roll
+     rule explanation) + 1 br (no keys/passwords/personal data in project and
+     history). → Confirm all three CRs
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Всё сделано, validate --check зелёный, статус vision остался confirmed.
+
+  1.6 — CR-012
+  - CR-012 записан с вашей формулировкой дословно, подтверждён вами.
+  - Оформлен как бизнес-правило E1-BR4: в подборе новостей «профиль» означает
+    интересы, возраст и знак зодиака не участвуют. Пример в правиле: двое с
+    одинаковыми интересами и разными датами рождения получают одинаковый
+    порядок.
+  - FR8 и FR9 не менялись, код не менялся. BR4 активно и пока не привязано ни к
+    одному WP.
+
+  2.1–2.4, 2.6 — CR-013 и четыре NFR (активны, задним числом, без нового кода)
+  - E1-NFR1, адаптивность. Цель: при 375, 768 и 1280 px нет горизонтальной
+    прокрутки, а до 768 px элементы не ниже 44 px. Проверка: ручная по коммиту
+    6255144 и тест responsive.test.ts.
+  - E1-NFR2, цельность кабинета. Все 7 плиток — различимые карточки единого
+    стиля.
+  - E1-NFR3, обратная связь. После каждого действия сценария «Как проверить»
+    пользователь сразу видит результат или сообщение.
+  - E1-NFR4, состояния плиток. Покрыты по FR1, FR2, FR4, FR7 и по Таро. Гороскоп
+    и Таро синхронны, загрузка им не нужна. Сообщение о недоступности источника
+    отложено вместе с живым API.
+
+  В vision нет «п.26»: в NFR1 и NFR2 дана ссылка на раздел «Визуальная часть»
+  брифа (docs-версия, строка 26), на vision «Границы» (адаптивный интерфейс) и
+  на коммит. Пункт 2.6 про платную подписку отдельного NFR не получил: он уже
+  закрыт vision «Вне объёма» и выполняется без нового кода. Это зафиксировано в
+  CR-013.
+
+  1.1–1.5 и 2.5 — CR-014 «Сдача»
+  - CR-014 подтверждён: 4 fr (README по общим правилам, скриншоты, история
+    работы с AI, объяснение правила расклада Таро в интерфейсе) и 1 br (нет
+    ключей, паролей и личных данных в проекте и истории).
+  - Сами требования и WP по CR-014 не оформлены: вы просили только CR. Следующий
+    шаг — shape-requirement и prepare-wp.
+  - Чистка личных данных включает почту автора в коммитах, и это отдельное
+    решение: переписывать историю или нет.
+
+  Vision, решение 11. Ссылка теперь docs/01_ЛИЧНЫЙ_КАЛЕНДАРЬ.md.
+
+  В tasks/cleanup-backlog.md добавил раздел: NFR1–NFR4 и BR4 не привязаны к WP,
+  CR-014 не оформлен в требования, и ссылка «п.26».
+
+  Оформить требования по CR-014 и подготовить WP «Сдача»?
+
+❯ CR-014 не разворачивай в требования и WP — это административная задача, а не
+  продуктовая фича, сделаем её напрямую. Отдельно: прими WP-20261213-004
+  (accept), evidence — коммит a1d84ac, acceptance.md и traceability.md
+
+⏺ Skill(flagridge-ba:accept)
+  ⎿  Loaded skill
+
+  Ran 4 shell commands (ctrl+o to expand)
+
+⏺ Answered Claude's questions:
+  ⎿  · Accept and baseline WP-20261213-004 now? Baselines E1-FR5 v2, E1-FR6 v3
+     and E1-BR2 into baselines/BL-…; later changes only via a CR-gated version
+     bump. → Accept and baseline
+
+  Ran 2 shell commands (ctrl+o to expand)
+⏺ WP-20261213-004 принят: accept вернул VERIFY-OK, статус accepted. E1-FR5 v2,
+  E1-FR6 v3 и E1-BR2 перешли в baselined в baselines/BL-20261213. Валидация
+  зелёная.
+
+  CR-014 оставил как есть: он подтверждён, но в требования и WP не
+  разворачивался. Берём «Сдачу» напрямую.
+
+  Evidence
+  Движку нужен файл .ba/cache/verify-WP-20261213-004.json, готового не было, и я
+  собрал его сам. Он опирается на три источника:
+  - Свежий прогон на коммите a1d84ac. Я выгрузил этот коммит в отдельную папку и
+    запустил тесты: 14 файлов, 188 тестов зелёные, tsc чистый. Это совпадает с
+    числами из коммита Developer. Хеш прогона записан в файл.
+  - Документы Developer: acceptance.md и traceability.md.
+  - HEAD указан явно. Сейчас HEAD — 5a7ecd3, это более поздний коммит (подсказка
+    про расклад Таро, README). Приёмка шла по a1d84ac, поэтому --head-commit я
+    передал вручную. Если нужно принять по актуальному HEAD, evidence придётся
+    собрать заново.
+
+  Что осталось открытым
+  - В коммите a1d84ac нет QA-гейта Quality Review (сервис Quality не упакован),
+    и оригинальность текстов проверена без плагиат-проверки. Это записано в
+    tasks/cleanup-backlog.md, я его обновил.
+  - Там же: три допущения BA по WP-004, которые вы ещё не подтвердили (Q-2 число
+    броска 1..78, Q-3 после полуночи расклад становится прошлым, Q-4 неполный
+    расклад продолжается после перезагрузки). Плюс Q-6 для CR-007: «Стереть все
+    данные» должно очищать и расклады.
+  - Вместе с WP-004 закрылись CR-004, CR-009 и CR-010 (resolved).
+
+  WP-001 и WP-006 остаются в plan-approved и ждут своей приёмки. Хотите принять
+  их тем же путём, по их коммитам f6f0ad8 и f4fffb4 или по актуальному HEAD?
+
+❯ Принимай все три WP (WP-001, WP-004, WP-006) по актуальному HEAD (5a7ecd3,
+  247 тестов зелёные) — это финальное состояние для сдачи. Для WP-004
+  пересобери evidence на HEAD вместо a1d84ac. Допущения Q-2, Q-3, Q-4 по WP-004
+  подтверждаю как есть, без изменений.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Answered Claude's questions:
+  ⎿  · Accept and baseline WP-20261213-001 and WP-20261213-006 now at HEAD
+     d6bd9ae (WP-004 is already accepted)? This baselines E1-FR1..FR4, E1-BR1
+     and E1-FR7..FR10, E1-BR3. → Accept both
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Все три WP приняты, validate --check зелёный: WP-001, WP-004 и WP-006 в
+  статусе accepted. Baselined 10 FR (FR1–FR10) и 3 BR (BR1–BR3), записи в
+  baselines/BL-20261213, -2 и -3.
+
+  Что приняли и как
+  - HEAD. Фактический HEAD сейчас d6bd9ae, а не 5a7ecd3. Это канонический коммит
+    поверх 5a7ecd3: в нём только файлы канона, src, index.html и package.json
+    те же. Принимал по d6bd9ae.
+  - Прогон. На рабочем дереве на HEAD: 19 файлов, 247 тестов зелёные, tsc
+    чистый.
+  - WP-001 и WP-006. Приняты по этому прогону и их acceptance.md и
+    traceability.md. Evidence лежит в .ba/cache/verify-WP-20261213-001.json и
+    -006.json.
+  - WP-004. Он уже был принят на a1d84ac и перепринять его нельзя: повторный
+    accept — no-op, статус и baseline остаются прежними. Evidence на HEAD я
+    сохранил отдельным файлом .ba/cache/verify-WP-20261213-004-head.json,
+    исходный файл не трогал, на него ссылается baseline.
+  - Q-2, Q-3, Q-4 по WP-004 записал в tasks/cleanup-backlog.md как
+    подтверждённые вами без изменений.
+
+  Что осталось незакрытым
+  - CR. Семь CR resolved. Остаются confirmed пять:
+    - CR-005, CR-006, CR-007: часть их impacts отложена (живой API и сообщение о
+      недоступности, ИИ-агент, «Стереть все данные»);
+    - CR-012, CR-013: BR4 и NFR1–NFR4 активны, но ни в одном WP.
+    - CR-014 «Сдача» не разворачивался по вашему решению.
+  - Ограничения приёмки. Они прежние: у коммитов нет QA-гейта Quality Review и
+    нет плагиат-проверки текстов.
+  - Коммит. Папки baselines/BL-20261213-2 и -3, evidence-файлы и обновлённый
+    бэклог пока не закоммичены, это ваш шаг. В канонический коммит d6bd9ae они
+    не вошли.
+
+  Следующий ваш шаг по «Сдаче»: README, скриншоты, история работы с AI и чистка
+  личных данных. Например, почта автора есть в истории коммитов.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/tim/MyProjects/news/redesign-prototype.html in the IDE. This may or
+  may not be related to the current task.</ide_opened_file>
+
+❯ Создай CR на основе прототипа редизайна (файл redesign-prototype.html в корне
+  репозитория). В основном это визуальный рефакторинг существующих экранов
+  WP-001/WP-004/WP-006 — без новых функций, просто современный стиль с чёткой
+  иерархией и собственными стилями для всех интерактивных элементов (сейчас это
+  уже покрыто NFR2/NFR4 из CR-013). Единственное содержательное изменение:
+  кнопка «Интересно» заменяется на «Не интересно». Предлагаю дефолт — клик
+  скрывает конкретную статью из ленты и немного понижает вес её темы в
+  адаптации (симметрично повышению веса по лайку из CR-011); если не согласен —
+  поправь перед approve-plan. Зафиксируй это как CR с обновлением затронутого
+  BR/CR-011.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Answered Claude's questions:
+  ⎿  · Confirm CR-015 (redesign + "Не интересно") with entry point "requirement"
+     and four impacts: amends E1-FR8, E1-FR9, E1-FR10 (all baselined, version
+     bump) and E1-NFR2 (active)? Working rule: click hides the article as a
+     muted placeholder with "Отменить" (taken from your prototype; this adds
+     Undo, previously out of scope), lowers the topic weight by the same step
+     the like raised it, persists across reload, and "Сбросить адаптацию"
+     restores all. Side effect: the positive "Интересно" signal disappears. →
+     Confirm CR-015 and amend requirements
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ CR-015 записан и подтверждён вами, затронутые требования обновлены, validate
+  --check зелёный. WP на редизайн пока нет, жду вашего «да».
+
+  Что сделано
+  - CR-015. Ваш текст записан дословно, плюс блок Grill с решениями и рисками.
+    Состав: изменить E1-FR8, E1-FR9, E1-FR10 и E1-NFR2. Новых требований нет.
+  - E1-FR9 → v3. Теперь это «Не интересно»: скрытие с заглушкой, понижение веса
+    темы на тот же шаг, что давал лайк, «Отменить», «почему» с учётом скрытых
+    новостей, сохранение после перезагрузки. Действия «Интересно» в ленте больше
+    нет.
+  - E1-FR10 → v3. Сброс возвращает все скрытые новости и начальные веса.
+  - E1-FR8 → v2. Пояснение «почему» теперь говорит о скрытых новостях и
+    понижении темы вместо отметок «интересно».
+  - E1-NFR2 → v2. Добавлены собственные стили интерактивных элементов, единая
+    иерархия и сверка с redesign-prototype.html.
+
+  Где я не пошёл за вашим текстом
+  - BR здесь нет. Отдельного BR на адаптацию в каноне не было: правила жили в
+    FR8, FR9, FR10. CR-011 остаётся в resolved как история, править его нельзя.
+    Его сигнал «интересно» заменяет CR-015.
+  - «Уже покрыто NFR2/NFR4» только частично. NFR4 про состояния плиток, а NFR2
+    не требовал собственных стилей интерактивных элементов. Поэтому NFR2 я
+    дополнил.
+  - Заглушка вместо полного скрытия. Вы предложили «скрывает из ленты», но ваш
+    прототип оставляет новость на месте приглушённой, с текстом «Скрыто, таких
+    новостей будет меньше» и ссылкой «Отменить». Я взял прототип. Из-за этого в
+    срез вошло «снятие отметки», которое раньше было отложено. Если хотите
+    полное скрытие без «Отменить», скажите, и я поправлю FR9.
+
+  Что нужно знать
+  - Положительного сигнала адаптации больше нет. Остаются только интересы
+    профиля. Бриф (п.7) приводит оба сигнала, но как пример. Риск записан в CR.
+  - Прототип не показывает часть существующих функций. Выбор интересов в
+    профиле, дни недели у привычки, список привычек выбранного дня, бросок
+    кубика с числом и уточняющая карта, состояния будущего и прошедшего дня,
+    загрузка и пустые состояния, рабочее переключение месяцев. По CR они
+    остаются, редизайн их не удаляет. Метка «Развлекательное» в прототипе одна
+    на раздел, а E1-BR2 требует пометку у каждого элемента.
+  - Шрифты Google Fonts. Прототип подгружает их с внешнего сервиса. Решение
+    (подключить или заменить системными) отдано Developer, отразить в README.
+    Для WP это не блокер.
+  - Нижнего предела веса темы нет. Допущение BA, записано в CR и в FR9.
+  - Код сейчас старый. Приложение соответствует прежним версиям требований:
+    кнопка «Интересно», прежний стиль. Расхождение внесено в
+    tasks/cleanup-backlog.md.
+
+  Дальше: подготовить WP на редизайн и «Не интересно» (ссылки на
+  baselined-требования идут с версиями, например E1-FR9 v3), написать plan.md и
+  вынести его на approve-plan?
+
+❯ Заглушка с «Отменить» — да, оставляем как в прототипе; снятие отметки входит
+  в FR9, не откладываем.
+  Нижний предел веса темы — добавь: не ниже 0 (нейтральное значение), чтобы
+  постоянные «не интересно» не уводили тему в бесконечный минус.
+  Бейдж «Развлекательное» — в прототипе он один на секцию, это упрощение
+  макета, не изменение E1-BR2: в реализации бейдж остаётся у каждого элемента
+  отдельно (и у гороскопа, и у Таро).
+  Google Fonts — да, пусть решает Developer (подключить локально или заменить
+  системными), фиксируем в README, для WP не блокер.
+  Потеря позитивного сигнала адаптации (CR-011) — согласен, это осознанное
+  решение по CR-015, риск принят.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Все пять пунктов внесены, validate --check зелёный.
+
+  - Заглушка с «Отменить». Подтверждено как в прототипе. Снятие отметки входит в
+    E1-FR9 (AC-3).
+  - Нижний предел веса. В E1-FR9 теперь версия 4 с новым критерием AC-5: вес
+    темы не опускается ниже 0, новость при этом всё равно скрывается.
+    - Это следствие вашего решения: у темы вне интересов профиля вес уже 0,
+      поэтому понижение для неё порядок не меняет. Действует только скрытие
+      самой новости. Понижение заметно лишь для тем из интересов профиля (вес 3
+      падает до 0). Если хотите, чтобы «не интересно» влияло и на нейтральные
+      темы, нужен отрицательный вес. Тогда предел нужно задать иначе.
+  - Бейдж «Развлекательное». В CR-015 записано как упрощение макета, а не
+    изменение E1-BR2. В E1-NFR2 (версия 3) добавлено, что бейдж остаётся у
+    каждого элемента отдельно, у гороскопа и у Таро.
+  - Google Fonts. Решает Developer (локально или системные шрифты), фиксируется
+    в README. В NFR2 и CR-015 отмечено.
+  - Потеря положительного сигнала. Записана в CR-015 как принятый риск.
+
+  WP на редизайн и «Не интересно» всё ещё не создан. Готовить его, писать
+  plan.md и выносить на approve-plan?
+
+❯ Да, принимаю floor=0 как есть — отрицательный вес не нужен. Для тем вне
+  интересов профиля достаточно того, что конкретная новость скрывается (до
+  «Отменить»); просадка общего ранжирования по теме не требуется, это
+  осознанно.
+
+  Создавай WP, пиши plan.md, выноси на approve-plan.
+
+  Ran 5 shell commands (ctrl+o to expand)
+
+⏺ WP на редизайн создать не удалось: wp prepare отказал, и это упирается в
+  устройство инструмента. Нужно ваше решение, как идти дальше.
+
+  Что произошло
+  - Я создал WP-20261213-007 (Scope: CR-015; Delivers E1-FR8 v2, E1-FR9 v4,
+    E1-FR10 v3; Constraints E1-NFR2 v3 и E1-BR2). Он остался в статусе draft,
+    ничего частично не применилось.
+  - Проверка wp prepare упала на frs-active: E1-FR8, FR9 и FR10 в статусе
+    baselined, а в WP можно ставить только active.
+  - Статус требования пишут только команды. Правка при поднятии версии оставляет
+    baselined как есть, а переход baselined → active в этой версии инструмента
+    не предусмотрен. Руками править статус я не буду.
+  - По замыслу инструмента, поправка baselined-требования через CR считается
+    поставленной сразу и в WP не попадает. Поэтому для изменения поведения
+    (скрытие новостей, редизайн) правильный путь — новые идентификаторы, а не
+    правка старых.
+  - Побочный эффект: в каноне три baselined-требования теперь описывают
+    поведение, которого в коде ещё нет, а у CR-015 остаётся confirmed.
+
+  Варианты
+  1. Заменить новыми требованиями (рекомендую). Новый CR-016 («реализовать
+     CR-015») с тремя новыми FR вместо E1-FR8, FR9 и FR10. Эти три FR я оформляю
+     как новые, потом готовлю WP, plan.md и approve-plan. Прежние три остаются
+     в каноне как есть: у них baseline со старым поведением, а их новые версии с
+     текстом CR-015 уже лежат в файлах и их можно закрыть как заменённые. Это
+     самый чистый путь внутри процесса, но больше записей в каноне.
+  2. Делать без формального WP. Developer работает по обновлённым E1-FR8, FR9,
+     FR10 и NFR2, а я пишу plan.md отдельным файлом без WP. Быстро, но у приёмки
+     не будет WP и evidence для этих версий.
+  3. Дождаться правки плагина (разрешить поправку baselined-требований внутри
+     WP). Я такой правки сам не вношу.
+
+  Какой вариант берём? По умолчанию пойду по первому.
+
+❯ Идём по варианту 1.
+
+  Уточнение: верни E1-FR8, FR9, FR10 к тексту, который реально соответствует
+  уже реализованному коду (старое поведение «Интересно»), раз они остаются
+  baselined — baseline не должен описывать то, чего ещё нет. Текст CR-015
+  (скрытие, «Не интересно», floor=0 и так далее) перенеси в три новых FR под
+  CR-016, с пометкой, что они заменяют E1-FR8/FR9/FR10 для этой темы
+  (adaptation/новости).
+
+  Дальше — готовь WP, plan.md, approve-plan по новым FR.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Answered Claude's questions:
+  ⎿  · Confirm CR-016 with entry point "requirement" and impacts: amends E1-FR8,
+     E1-FR9, E1-FR10 (revert to text matching the implemented code, version
+     bump) and spawns 3 fr in E1 (E1-FR11, E1-FR12, E1-FR13 with the CR-015
+     behavior, replacing FR8/9/10 for the news/adaptation topic)? → Confirm
+     CR-016
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Write(wp/WP-20261213-007/plan.md)
+  ⎿  Wrote 60 lines to wp/WP-20261213-007/plan.md
+      1 # План WP-20261213-007: редизайн и «Не интересно»
+      2
+      3 ## Что WP поставляет
+      4
+      5 Четвёртый срез эпика E1 по CR-015 и CR-016:
+      6
+      7 1. **Визуальный редизайн** существующих экранов по прототипу `red
+        esign-prototype.html`: единая иерархия заголовков и карточек, соб
+        ственные стили всех интерактивных элементов (кнопки, поля, перекл
+        ючатели и чекбоксы, вкладки «Все / Только мои темы», ячейки кален
+     … +54 lines (~6 KB) (ctrl+o to expand)
+
+⏺ Skill(flagridge-ba:approve-plan)
+  ⎿  Loaded skill
+
+⏺ Answered Claude's questions:
+  ⎿  · Approve this plan (wp/WP-20261213-007/plan.md) for WP-20261213-007, or
+     does it need changes first? Approval emits the BA to Architect handoff. →
+     Approve plan
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ WP-20261213-007 согласован: статус plan-approved, валидация зелёная, handoff
+  для Architect записан в ba-architect.handoff.json.
+
+  Что сделано по варианту 1
+  - E1-FR8, FR9, FR10 возвращены к тексту, который соответствует реализованному
+    коду (старое поведение «Интересно»). Они остаются baselined, версии теперь
+    3, 5 и 4: версии CR-015 ушли в историю самих требований.
+  - Новые требования под CR-016 (вы его подтвердили):
+    - E1-FR11 — лента по интересам с «почему», с учётом скрытых новостей.
+    - E1-FR12 — «Не интересно»: заглушка с «Отменить», понижение веса темы,
+      нижний предел 0, сохранение после перезагрузки.
+    - E1-FR13 — сброс адаптации.
+    - В каждом есть пометка, что он заменяет прежний FR (поле related) для темы
+      «новости и адаптация».
+  - WP-007. Я переиспользовал ранее созданный черновик: Scope CR-015 и CR-016,
+    Delivers E1-FR11…FR13, Constraints E1-NFR2, E1-BR2 и E1-BR3. wp prepare
+    прошёл.
+  - plan.md. 14 задач T1–T14: редизайн и стили элементов, «Не интересно»,
+    скрытие и «Отменить», «почему», сохранение, сброс, README и приёмка. Каждый
+    критерий E1-FR11 (AC-1…5), E1-FR12 (AC-1…7) и E1-FR13 (AC-1…4) закреплён за
+    задачей. Бейдж «Развлекательное» у каждого элемента отдельно и адаптивность
+    (E1-NFR1) отдельно проверяются в T4 и T14.
+
+  Что нужно знать
+  - Старые FR8, FR9, FR10 временно существуют рядом с новыми. После приёмки
+    WP-007 их нужно вывести из действия (retired), это записано в
+    tasks/cleanup-backlog.md.
+  - CR-015 остаётся confirmed до приёмки WP-007, потому что E1-NFR2 версии 3
+    поставляется этим WP.
+  - Ранее сохранённые отметки «интересно» в браузерах пользователей: как с ними
+    обойтись, решает Architect при расширении ADR-002. В плане записано, что
+    приложение не должно падать.
+  - Положительный сигнал адаптации снят (риск принят), и для тем вне интересов
+    понижение порядок не меняет (нижний предел 0), только скрывает новость.
+
+❯ WP-20261213-007 реализован и закоммичен (без push), бейджи «Развлекательное»
+  — у гороскопа, установки и Таро отдельно, независимо от профиля.
+
+  Поправь формулировку AC-6 в E1-FR12: явно укажи, что при весе темы, упёртом в
+  нижний предел 0, порядок между такими темами не определяется числом скрытых
+  новостей (уже согласовано и так реализовано — нужно только привести текст
+  требования в соответствие).
+  Прими WP-20261213-007 (wp accept), baseline E1-FR11/FR12/FR13, и выведи из
+  действия (retired) старые E1-FR8/FR9/FR10 — это пункт из
+  tasks/cleanup-backlog.md.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Answered Claude's questions:
+  ⎿  · Accept and baseline WP-20261213-007 now (E1-FR11, E1-FR12, E1-FR13,
+     E1-NFR2 v3), then confirm CR-017 (amends E1-FR12 AC-6 wording) and retire
+     E1-FR8/FR9/FR10? Note: E1-FR12 is frozen until accepted, so baseline v1
+     will keep the old AC-6 text and the corrected wording lands as v2 right
+     after. → Accept, amend AC-6, retire old FRs
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ WP-007 принят, AC-6 исправлен, старые FR выведены из действия, но после этого
+  validate --check падает. Это произошло из-за вывода FR8, FR9 и FR10 из
+  действия, и нужно ваше решение.
+
+  Что сделано
+  - Приёмка. accept для WP-20261213-007 вернул VERIFY-OK, статус accepted.
+    E1-FR11, FR12, FR13 и E1-NFR2 (версия 3) baselined.
+  - Evidence. HEAD 6f7b1ee, свежий прогон: 20 файлов, 271 тест зелёный, tsc
+    чистый, плюс acceptance.md и traceability.md. Файл evidence —
+    .ba/cache/verify-WP-20261213-007.json.
+  - AC-6 в E1-FR12. Исправил через CR-017 (подтверждён вашим «Accept, amend
+    AC-6, retire old FRs» в диалоге). FR12 был заморожен до приёмки, поэтому
+    baseline v1 хранит прежнюю формулировку, а исправленная лежит в версии 2:
+    «среди тем с весом выше 0 … ниже; для тем, упёртых в предел 0, порядок
+    числом скрытых новостей не определяется».
+  - Retired. E1-FR8, FR9, FR10 выведены из действия.
+
+  Проблема
+  validate --check теперь даёт FAIL cr-impacts-consistent для CR-008, CR-011,
+  CR-015, CR-016. Эти CR помечены resolved, но движок считает поставку
+  доказанной, только если цель изменения или создания — baselined. После retired
+  доказательство пропадает. Переход retired → baselined команда не позволяет.
+
+  Неприятные следствия:
+  - approve-plan отказывает при VERIFY-FAIL, поэтому новый WP сейчас не
+    согласовать.
+  - Побочный предупреждающий вывод req retire («ссылаются WP-005 и WP-006») не
+    блокирует, это справочные ссылки.
+  - Статус CR вручную менять нечем: команды для этого нет.
+
+  Предупреждающий вывод req retire я не распознал как блокер, надо было
+  проверить заранее. Это моя недоработка.
+
+  Варианты
+  1. Вернуть baselined для FR8, FR9, FR10 правкой статуса в файле. Это ручной
+     обход машинного статуса, делаю только с вашего явного согласия. Валидация
+     снова зелёная. Новые FR11–13 уже помечены как замена, а «вывод из действия»
+     остаётся пометкой в бэклоге и в Rationale.
+  2. Оставить retired и дождаться правки правила движка плагина (retired должно
+     считаться поставленным). До тех пор validate красный, новые WP
+     заблокированы.
+  3. Поменять правило самим в локальной копии плагина. Я бы не советовал: это
+     изменение чужого инструмента.
+
+  Рекомендую вариант 1. Подтвердите его или выберите другой.
+
+  Подробности записаны в tasks/cleanup-backlog.md.
+
+❯ Подтверждаю вариант 1 — верни E1-FR8, FR9, FR10 в baselined правкой статуса в
+  файле. Это не фальсификация: они реально были baselined и поставлены в
+  WP-006, это исторический факт, который мы просто восстанавливаем после
+  сломавшего валидатор перехода. Факт замены новыми FR11–13 уже зафиксирован
+  через поле related и в cleanup-backlog — этого достаточно.
+
+  Дополнительно: добавь в сами тексты E1-FR8, FR9, FR10 короткую пометку
+  («заменено E1-FR11/FR12/FR13 по CR-016, статус оставлен baselined из-за
+  ограничения движка — см. cleanup-backlog»), чтобы это было видно при чтении
+  самого требования, а не только в отдельном бэклоге.
+
+  После этого прогони validate --check ещё раз и подтверди зелёный.
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Статус восстановлен и валидатор зелёный; следующим шагом добавлю пометку в
+  тексты по CR-016 с повышением версии. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Answered Claude's questions:
+  ⎿  · Confirm CR-018 with entry point "requirement" and impacts: amends E1-FR8,
+     E1-FR9, E1-FR10 (adds the "replaced by E1-FR11/12/13 per CR-016, status
+     kept baselined because of the engine limitation" note to each text; version
+     bump, no behavior change)? CR-016 is already resolved and cannot drive the
+     edit, so a new confirmed CR is needed. → Confirm CR-018
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ validate --check зелёный (VERIFY-OK). E1-FR8, FR9 и FR10 снова baselined, в
+  тексты каждого добавлена пометка о замене.
+
+  Что сделано
+  - Статус. Вернул baselined правкой строки status в файлах E1-FR8, FR9, FR10.
+    Валидатор сразу стал зелёным.
+  - Пометка в текстах. Каждое требование теперь заканчивается: «Заменено E1-FR11
+    (FR12, FR13) по CR-016 для темы „новости и адаптация“; статус оставлен
+    baselined из-за ограничения движка — см. tasks/cleanup-backlog.md».
+    Поведение требований не менялось.
+  - Нужен был ещё один CR. Править текст baselined-требования можно только по
+    подтверждённому CR, а CR-016 уже resolved. Поэтому я записал вашу просьбу
+    как CR-018 (изменить E1-FR8, FR9, FR10) и вынес его на подтверждение. Вы его
+    подтвердили, и он тут же перешёл в resolved.
+  - Версии. Из-за этих правок E1-FR8 теперь версии 4, E1-FR9 версии 6, E1-FR10
+    версии 5. Прежние версии сохранены в истории самих требований.
+
+  Итоговое состояние
+  - Требования: 13 FR (baselined), 4 NFR (3 active, 1 baselined), 4 BR (3
+    baselined, 1 active).
+  - WP: 4 accepted (001, 004, 006, 007), 3 abandoned.
+  - CR: 11 resolved, 6 confirmed. Подтверждённые остаются из-за отложенных
+    частей: CR-005, CR-006, CR-007, CR-012, CR-013, CR-014. Это ожидаемо,
+    поставленные части уже выполнены.
+
+  tasks/cleanup-backlog.md обновлён: прежний пункт про вывод из действия заменён
+  записью о причине и о том, что настоящий retired вернём, когда движок начнёт
+  считать retired поставленным.

@@ -3,3 +3,11 @@ dist
 .DS_Store
 .flagridge/
 .project/
+
+# Local secrets, never commit
+.env
+.env.local
+.env.*.local
+
+# Local verification cache
+/.ba/cache/

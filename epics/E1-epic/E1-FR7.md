@@ -2,7 +2,7 @@
 id: E1-FR7
 type: fr
 epic: E1
-status: batched
+status: baselined
 version: 1
 traces_to:
   - CR-005
@@ -10,6 +10,7 @@ enforces:
   - E1-BR3
 references_nfr: []
 related: []
+baseline: BL-20261213-3
 ---
 
 Как пользователь, я хочу видеть подборку из 10–15 реальных новостей карточками «текст + картинка» с названием, источником и ссылкой, чтобы быть в курсе событий и перейти к оригиналу.

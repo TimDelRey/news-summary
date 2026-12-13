@@ -58,7 +58,7 @@ describe('E1-FR7 news cards', () => {
   });
   it('E1-FR7 AC-2: the title is a link to the original over https, opened safely', () => {
     expect(NEWS_ITEMS.every((n) => n.url.startsWith('https://'))).toBe(true);
-    expect(newsTileSource).toContain("h3', {}, link(item, item.title)");
+    expect(newsTileSource).toContain("h4', {}, link(item, item.title)");
     expect(newsTileSource).toContain("target: '_blank'");
     expect(newsTileSource).toContain("rel: 'noopener noreferrer'");
     expect(newsTileSource).not.toContain('innerHTML');
@@ -69,12 +69,14 @@ describe('E1-FR7 news cards', () => {
     expect(newsTileSource).toContain('if (!item.imageUrl) return placeholder(topic)');
     expect(newsTileSource).toContain("img.addEventListener('error'");
   });
-  it('E1-FR7 AC-4: loading before data, empty without news, a source error leaves the tile empty', async () => {
+  it('E1-FR7 AC-4: loading before data, empty without news, source failure has a retry and an identified archive mode', async () => {
     const opts = { interests: [], hiddenIds: [], onlyMine: false };
     expect(newsTileState(null, opts).kind).toBe('loading');
     expect(newsTileState([], opts)).toEqual({ kind: 'empty', reason: 'no-news' });
     expect(await new StaticNewsSource(NEWS_ITEMS).load()).toHaveLength(NEWS_ITEMS.length);
-    expect(newsTileSource).toContain('.catch(() => (items = []))');
+    expect(newsTileSource).toContain('news-source-error');
+    expect(newsTileSource).toContain('news-retry');
+    expect(newsTileSource).toContain('Показаны архивные публикации');
   });
 });
 
@@ -145,7 +147,7 @@ describe('E1-FR11 feed by interests with "why"', () => {
 describe('E1-FR12 "not interesting"', () => {
   it('E1-FR12 AC-1: a card has "Не интересно" and no "Интересно" action', () => {
     expect(newsTileSource).toContain("'Не интересно'");
-    expect(newsTileSource).toContain("'data-test': 'news-hide'");
+    expect(newsTileSource).toContain("'news-hide'");
     expect(newsTileSource).not.toContain("'Интересно'");
     expect(newsTileSource).not.toContain('news-like');
     expect(newsTileSource).not.toContain('likeNews');
@@ -165,13 +167,28 @@ describe('E1-FR12 "not interesting"', () => {
     expect(order.indexOf(RAIFFEISEN)).toBeGreaterThan(order.indexOf(MWS));
     expect(newsTileSource).toContain('Скрыто, таких новостей будет меньше');
     expect(newsTileSource).toContain("'data-test': 'news-hidden-stub'");
-    expect(newsTileSource).toContain("'data-test': 'news-undo'");
-    expect(newsTileSource).toContain('store.hideNews(item.id)');
+    expect(newsTileSource).toContain("'news-undo'");
+    expect(newsTileSource).toContain('store.hideNews(item.id, item.tags)');
   });
   it('E1-FR12 AC-2: the hidden state comes from the store, the tile keeps no copy', () => {
     expect(newsTileSource).toContain('state.hiddenNews');
     expect(newsTileSource).not.toMatch(/let hidden/);
     expect(newsTileSource).not.toContain('new Set');
+  });
+  it('keeps the penalty when a hidden article leaves the RSS window, including after reload', () => {
+    const kv = new FakeKv();
+    const store = boot(kv);
+    saved(store, ['экономика']);
+    store.hideNews(SILUANOV, ['экономика']);
+    const remaining = NEWS_ITEMS.filter(({ id }) => id !== SILUANOV);
+    const rank = ({ state }: ReturnType<Store['getView']>) => rankNews(remaining, {
+      interests: state.profile?.interests ?? [], hiddenIds: state.hiddenNews ?? [],
+      hiddenTopics: state.hiddenNewsTopics, onlyMine: false,
+    }).find(({ item }) => item.id === RAIFFEISEN)?.score;
+    const restarted = boot(kv);
+    expect(rank(restarted.getView())).toBe(2);
+    restarted.restoreNews(SILUANOV);
+    expect(rank(boot(kv).getView())).toBe(3);
   });
   it('E1-FR12 AC-3: "Отменить" returns the news and the topic weight as before hiding', () => {
     const store = boot(new FakeKv());

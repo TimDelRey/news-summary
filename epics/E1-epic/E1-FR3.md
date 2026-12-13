@@ -2,7 +2,7 @@
 id: E1-FR3
 type: fr
 epic: E1
-status: batched
+status: baselined
 version: 1
 traces_to:
   - CR-003
@@ -10,6 +10,7 @@ enforces:
   - E1-BR1
 references_nfr: []
 related: []
+baseline: BL-20261213-2
 ---
 
 Как пользователь, я хочу отмечать выполнение привычки за выбранный день, чтобы фиксировать, что сделано именно в этот день.

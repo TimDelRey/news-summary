@@ -2,13 +2,14 @@
 id: E1-FR2
 type: fr
 epic: E1
-status: batched
+status: baselined
 version: 1
 traces_to:
   - CR-003
 enforces: []
 references_nfr: []
 related: []
+baseline: BL-20261213-2
 ---
 
 Как пользователь, я хочу создавать привычки с периодичностью (ежедневно или по выбранным дням недели), чтобы отслеживать их выполнение в календаре.

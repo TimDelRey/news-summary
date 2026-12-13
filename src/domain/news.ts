@@ -20,12 +20,14 @@ export interface RankedNews {
   score: number;
   hidden: boolean;
   reasons: string[];
+  recommendationReason?: string;
 }
 
 export interface RankOptions {
   interests: readonly string[];
   hiddenIds: readonly string[];
   onlyMine: boolean;
+  hiddenTopics?: Readonly<Record<string, readonly string[]>>;
 }
 
 export type NewsTileState =
@@ -37,12 +39,15 @@ export function primaryTopic(item: NewsItem): string {
   return item.tags[0] ?? '';
 }
 
-export function topicHidden(items: readonly NewsItem[], hiddenIds: readonly string[]): Record<string, number> {
-  const hidden = new Set(hiddenIds);
+export function topicHidden(
+  items: readonly NewsItem[],
+  hiddenIds: readonly string[],
+  hiddenTopics?: Readonly<Record<string, readonly string[]>>,
+): Record<string, number> {
+  const topicById = new Map(items.map(({ id, tags }) => [id, tags]));
   const counts: Record<string, number> = {};
-  for (const item of items) {
-    if (!hidden.has(item.id)) continue;
-    for (const tag of item.tags) counts[tag] = (counts[tag] ?? 0) + 1;
+  for (const id of hiddenIds) {
+    for (const tag of hiddenTopics?.[id] ?? topicById.get(id) ?? []) counts[tag] = (counts[tag] ?? 0) + 1;
   }
   return counts;
 }
@@ -68,6 +73,8 @@ function explain(item: NewsItem, topic: string, interests: readonly string[], co
   const reasons: string[] = [];
   if (interests.length === 0) {
     reasons.push('Интересы не выбраны: порядок по умолчанию, новые выше.');
+  } else if (!topic) {
+    reasons.push('Источник не указал знакомую рубрику. На порядок влияет дата публикации.');
   } else if (interests.includes(topic)) {
     reasons.push(`Тема «${topic}» есть в ваших интересах.`);
   } else {
@@ -81,7 +88,7 @@ function explain(item: NewsItem, topic: string, interests: readonly string[], co
 }
 
 export function rankNews(items: readonly NewsItem[], options: RankOptions): RankedNews[] {
-  const counts = topicHidden(items, options.hiddenIds);
+  const counts = topicHidden(items, options.hiddenIds, options.hiddenTopics);
   const hidden = new Set(options.hiddenIds);
   const entries = items
     .filter((item) => !options.onlyMine || item.tags.some((t) => options.interests.includes(t)))

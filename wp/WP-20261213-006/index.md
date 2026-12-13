@@ -2,7 +2,7 @@
 id: WP-20261213-006
 type: wp
 role: developer
-status: plan-approved
+status: accepted
 plan: wp/WP-20261213-006/plan.md
 ---
 

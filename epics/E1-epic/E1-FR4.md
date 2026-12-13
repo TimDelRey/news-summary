@@ -2,13 +2,14 @@
 id: E1-FR4
 type: fr
 epic: E1
-status: batched
+status: baselined
 version: 1
 traces_to:
   - CR-003
 enforces: []
 references_nfr: []
 related: []
+baseline: BL-20261213-2
 ---
 
 Как пользователь, я хочу видеть историю выполнения привычек в календаре месяца и текущую серию подряд, чтобы понимать свой прогресс.

@@ -1,5 +1,7 @@
+import { normalizeLayout } from '../domain/dashboardLayout';
 import { isValidDate } from '../domain/dates';
 import { normalizeHiddenNews } from '../domain/news';
+import { validateInterests } from '../domain/profile';
 import { normalizeSpreads } from '../domain/tarot';
 import { emptyState, type AppState, type StoragePort } from './storage';
 
@@ -41,12 +43,23 @@ export class LocalStorageStorage implements StoragePort {
       if (!raw) return emptyState();
       const parsed: unknown = JSON.parse(raw);
       if (!isObject(parsed) || parsed.version !== FORMAT_VERSION || !isAppState(parsed.state)) return emptyState();
-      const { spreads: rawSpreads, hiddenNews: rawHidden, likedNews: _legacyLikes, ...rest } = parsed.state as AppState & {
+      const { spreads: rawSpreads, hiddenNews: rawHidden, hiddenNewsTopics: rawTopics, tileLayout: rawLayout, likedNews: _legacyLikes, ...rest } = parsed.state as AppState & {
         likedNews?: unknown;
       };
       const spreads = normalizeSpreads(rawSpreads);
       const hiddenNews = normalizeHiddenNews(rawHidden);
-      return { ...rest, ...(spreads.length ? { spreads } : {}), ...(hiddenNews.length ? { hiddenNews } : {}) };
+      const hiddenNewsTopics = Object.fromEntries(hiddenNews.flatMap((id) => {
+        const tags = isObject(rawTopics) ? rawTopics[id] : undefined;
+        return isStringArray(tags) ? [[id, validateInterests(tags)]] : [];
+      }));
+      const tileLayout = normalizeLayout(rawLayout);
+      return {
+        ...rest,
+        ...(tileLayout ? { tileLayout } : {}),
+        ...(spreads.length ? { spreads } : {}),
+        ...(hiddenNews.length ? { hiddenNews } : {}),
+        ...(Object.keys(hiddenNewsTopics).length ? { hiddenNewsTopics } : {}),
+      };
     } catch {
       return emptyState();
     }

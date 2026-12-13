@@ -1,13 +1,13 @@
 product:
   epic: 1
-  cr: 14
-  wp: 6
+  cr: 18
+  wp: 7
   bug: 0
   baselineSeq:
-    "20261213": 1
+    "20261213": 4
 epics:
   E1:
-    fr: 10
+    fr: 13
     nfr: 4
     br: 4
 retired: []
