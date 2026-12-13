@@ -2,6 +2,7 @@ import { TAROT_RULE_HINT, tarotLabelVisible } from '../domain/entertainment';
 import { findSpread, tarotTileState, type DrawnCard } from '../domain/tarot';
 import type { Store } from '../state/store';
 import { entertainmentBadge } from './entertainmentBadge';
+import { DayMessage } from './dayMessage';
 import { h, mount } from './dom';
 import { MESSAGES } from './messages';
 
@@ -16,12 +17,12 @@ function cardNode(card: DrawnCard): HTMLElement {
 }
 
 export function renderTarotTile(container: HTMLElement, store: Store): void {
-  let message = '';
+  const message = new DayMessage();
 
   const render = () => {
     const { state, today, selectedDay } = store.getView();
     const tile = tarotTileState(findSpread(state.spreads, selectedDay), selectedDay, today);
-    const error = h('p', { className: 'error', role: 'alert' }, message);
+    const error = h('p', { className: 'error', role: 'alert' }, message.get(selectedDay));
     const title = h('h2', {}, 'Таро', ' ', tarotLabelVisible() ? entertainmentBadge() : null);
 
     const cards = 'cards' in tile ? h('ul', { 'data-test': 'tarot-cards' }, ...tile.cards.map(cardNode)) : null;
@@ -39,10 +40,10 @@ export function renderTarotTile(container: HTMLElement, store: Store): void {
       button.addEventListener('click', () => {
         const result = store.rollTarot(selectedDay);
         if (!result.ok) {
-          message = MESSAGES[result.error];
-          error.textContent = message;
+          message.set(MESSAGES[result.error], selectedDay);
+          error.textContent = MESSAGES[result.error];
         } else {
-          message = '';
+          message.clear();
         }
       });
     }

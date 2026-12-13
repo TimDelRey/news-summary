@@ -3,6 +3,7 @@ import { FixedClock } from '../state/clock';
 import { InMemoryStorage } from '../state/storage';
 import { createStore } from '../state/store';
 import dayListSource from './dayList.ts?raw';
+import tarotTileSource from './tarotTile.ts?raw';
 import { DayMessage } from './dayMessage';
 import { MESSAGES } from './messages';
 
@@ -43,5 +44,31 @@ describe('DayMessage (QA: stale "future days" message)', () => {
     expect(dayListSource).toContain('message.get(selectedDay)');
     expect(dayListSource).toContain('message.set(MESSAGES[result.error], selectedDay)');
     expect(dayListSource).toContain('message.clear()');
+  });
+});
+
+describe('DayMessage in the tarot tile (stale TAROT_* messages)', () => {
+  it('follows the store: a rejected roll on the full spread, then another day clears the text', () => {
+    const store = createStore({ clock: new FixedClock('2026-12-13'), storage: new InMemoryStorage() });
+    for (let i = 0; i < 4; i += 1) store.rollTarot('2026-12-13');
+    const m = new DayMessage();
+
+    const rejected = store.rollTarot('2026-12-13');
+    if (rejected.ok) throw new Error('fifth roll must be rejected');
+    expect(rejected.error).toBe('TAROT_SPREAD_COMPLETE');
+    m.set(MESSAGES[rejected.error], store.getView().selectedDay);
+    expect(m.get(store.getView().selectedDay)).toBe(MESSAGES.TAROT_SPREAD_COMPLETE);
+
+    store.selectDay('2026-12-12');
+    expect(m.get(store.getView().selectedDay)).toBe('');
+    store.selectDay('2026-12-13');
+    expect(m.get(store.getView().selectedDay)).toBe('');
+  });
+  it('the tarot tile reads its message through DayMessage keyed by the selected day', () => {
+    expect(tarotTileSource).toContain('new DayMessage()');
+    expect(tarotTileSource).toContain('message.get(selectedDay)');
+    expect(tarotTileSource).toContain('message.set(MESSAGES[result.error], selectedDay)');
+    expect(tarotTileSource).toContain('message.clear()');
+    expect(tarotTileSource).not.toMatch(/let message = ''/);
   });
 });
