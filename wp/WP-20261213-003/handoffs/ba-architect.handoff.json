@@ -1,0 +1,27 @@
+{
+  "contract": "ba.architect.handoff",
+  "version": "0.1.0",
+  "workPackageId": "WP-20261213-003",
+  "workPackagePath": "wp/WP-20261213-003/index.md",
+  "requirementIds": [
+    "E1-FR5",
+    "E1-FR6"
+  ],
+  "visionConfirmed": true,
+  "readinessChecks": [
+    {
+      "id": "wp-status",
+      "passed": true,
+      "detail": "plan-approved"
+    },
+    {
+      "id": "vision",
+      "passed": true
+    },
+    {
+      "id": "requirements-present",
+      "passed": true,
+      "detail": "E1-FR5,E1-FR6"
+    }
+  ]
+}

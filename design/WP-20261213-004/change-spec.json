@@ -1,0 +1,276 @@
+{
+  "workPackageId": "WP-20261213-004",
+  "requirementIds": [
+    "E1-FR5",
+    "E1-FR6",
+    "E1-BR2"
+  ],
+  "decisionIds": [
+    "ADR-001",
+    "ADR-002"
+  ],
+  "productRootHint": "../..",
+  "researchGlobs": [
+    "src/**/*.js",
+    "lib/**/*.js",
+    "test/**/*.js"
+  ],
+  "changes": [
+    {
+      "file": "src/domain/random.ts",
+      "description": "WP-004: каркас домена и контрактов; контент, UI и остальные тесты пишет Developer",
+      "op": "create",
+      "content": "export interface Random {\n  d10(): number;\n}\n"
+    },
+    {
+      "file": "src/state/random.ts",
+      "description": "WP-004: каркас домена и контрактов; контент, UI и остальные тесты пишет Developer",
+      "op": "create",
+      "content": "import type { Random } from '../domain/random';\n\nexport class SystemRandom implements Random {\n  d10(): number {\n    return Math.floor(Math.random() * 10);\n  }\n}\n\nexport class SequenceRandom implements Random {\n  private index = 0;\n\n  constructor(private readonly values: readonly number[]) {}\n\n  d10(): number {\n    const value = this.values[this.index];\n    if (value === undefined) throw new Error('SequenceRandom exhausted');\n    this.index += 1;\n    return value;\n  }\n}\n"
+    },
+    {
+      "file": "src/domain/entertainment.ts",
+      "description": "WP-004: каркас домена и контрактов; контент, UI и остальные тесты пишет Developer",
+      "op": "create",
+      "content": "export const ENTERTAINMENT_LABEL = 'Развлекательный контент';\n"
+    },
+    {
+      "file": "src/domain/tarot.ts",
+      "description": "WP-004: каркас домена и контрактов; контент, UI и остальные тесты пишет Developer",
+      "op": "create",
+      "content": "import { compare, isValidDate, type LocalDate } from './dates';\nimport { fail, ok, type Result } from './errors';\nimport type { Random } from './random';\n\nexport const DECK_SIZE = 78;\nexport const BASE_CARDS = 3;\nexport const MAX_CARDS = 4;\n\nexport interface Spread {\n  date: LocalDate;\n  rolls: number[];\n}\n\nexport function rollPercentile(random: Random): number {\n  const tens = random.d10();\n  const units = random.d10();\n  const value = tens * 10 + units;\n  return value === 0 ? 100 : value;\n}\n\nexport function drawRoll(random: Random, taken: readonly number[]): number {\n  for (;;) {\n    const value = rollPercentile(random);\n    if (value <= DECK_SIZE && !taken.includes(value)) return value;\n  }\n}\n\nexport function canRoll(spread: Spread | undefined, day: LocalDate, today: LocalDate): Result<void> {\n  const order = compare(day, today);\n  if (order > 0) return fail('TAROT_FUTURE_DAY');\n  if (order < 0) return fail('TAROT_PAST_DAY');\n  if (spread && spread.rolls.length >= MAX_CARDS) return fail('TAROT_SPREAD_COMPLETE');\n  return ok(undefined);\n}\n\nexport function findSpread(spreads: readonly Spread[] | undefined, day: LocalDate): Spread | undefined {\n  return spreads?.find((s) => s.date === day);\n}\n\nexport function withRoll(spreads: readonly Spread[] | undefined, day: LocalDate, roll: number): Spread[] {\n  const list = spreads ?? [];\n  if (!list.some((s) => s.date === day)) return [...list, { date: day, rolls: [roll] }];\n  return list.map((s) => (s.date === day ? { ...s, rolls: [...s.rolls, roll] } : s));\n}\n\nfunction isValidSpread(value: unknown): value is Spread {\n  if (typeof value !== 'object' || value === null) return false;\n  const { date, rolls } = value as { date?: unknown; rolls?: unknown };\n  if (typeof date !== 'string' || !isValidDate(date)) return false;\n  if (!Array.isArray(rolls) || rolls.length < 1 || rolls.length > MAX_CARDS) return false;\n  const numbers = rolls.every((r) => Number.isInteger(r) && r >= 1 && r <= DECK_SIZE);\n  return numbers && new Set(rolls).size === rolls.length;\n}\n\nexport function normalizeSpreads(raw: unknown): Spread[] {\n  if (!Array.isArray(raw)) return [];\n  const seen = new Set<string>();\n  const result: Spread[] = [];\n  for (const item of raw) {\n    if (!isValidSpread(item) || seen.has(item.date)) continue;\n    seen.add(item.date);\n    result.push({ date: item.date, rolls: [...item.rolls] });\n  }\n  return result;\n}\n"
+    },
+    {
+      "file": "src/domain/horoscope.ts",
+      "description": "WP-004: каркас домена и контрактов; контент, UI и остальные тесты пишет Developer",
+      "op": "create",
+      "content": "import { epochDay, type LocalDate } from './dates';\n\nexport function fnv1a(text: string): number {\n  let hash = 0x811c9dc5;\n  for (let i = 0; i < text.length; i += 1) {\n    hash ^= text.charCodeAt(i);\n    hash = Math.imul(hash, 0x01000193);\n  }\n  return hash >>> 0;\n}\n\nexport function pickText(pool: readonly string[], sign: string, day: LocalDate): string {\n  if (pool.length === 0) throw new Error('Empty text pool');\n  const index = (((fnv1a(sign) + epochDay(day)) % pool.length) + pool.length) % pool.length;\n  return pool[index] as string;\n}\n"
+    },
+    {
+      "file": "src/domain/tarot.test.ts",
+      "description": "WP-004: каркас домена и контрактов; контент, UI и остальные тесты пишет Developer",
+      "op": "create",
+      "content": "import { describe, expect, it } from 'vitest';\nimport { SequenceRandom } from '../state/random';\nimport {\n  canRoll,\n  drawRoll,\n  findSpread,\n  normalizeSpreads,\n  rollPercentile,\n  withRoll,\n  type Spread,\n} from './tarot';\n\ndescribe('rollPercentile', () => {\n  it('combines two d10 into 1..99 and maps 00 to 100', () => {\n    expect(rollPercentile(new SequenceRandom([1, 7]))).toBe(17);\n    expect(rollPercentile(new SequenceRandom([0, 5]))).toBe(5);\n    expect(rollPercentile(new SequenceRandom([0, 0]))).toBe(100);\n    expect(rollPercentile(new SequenceRandom([9, 9]))).toBe(99);\n  });\n});\n\ndescribe('drawRoll', () => {\n  it('rerolls values above 78 and duplicates', () => {\n    const random = new SequenceRandom([0, 0, 8, 0, 3, 3, 1, 2, 3, 3]);\n    expect(drawRoll(random, [33])).toBe(12);\n  });\n  it('accepts the bounds 1 and 78', () => {\n    expect(drawRoll(new SequenceRandom([0, 1]), [])).toBe(1);\n    expect(drawRoll(new SequenceRandom([7, 8]), [])).toBe(78);\n  });\n});\n\ndescribe('canRoll', () => {\n  const full: Spread = { date: '2026-12-13', rolls: [1, 2, 3, 4] };\n  it('rejects future and past days', () => {\n    expect(canRoll(undefined, '2026-12-14', '2026-12-13')).toEqual({ ok: false, error: 'TAROT_FUTURE_DAY' });\n    expect(canRoll(undefined, '2026-12-12', '2026-12-13')).toEqual({ ok: false, error: 'TAROT_PAST_DAY' });\n  });\n  it('allows today until four cards are drawn', () => {\n    expect(canRoll(undefined, '2026-12-13', '2026-12-13').ok).toBe(true);\n    expect(canRoll({ date: '2026-12-13', rolls: [1, 2, 3] }, '2026-12-13', '2026-12-13').ok).toBe(true);\n    expect(canRoll(full, '2026-12-13', '2026-12-13')).toEqual({ ok: false, error: 'TAROT_SPREAD_COMPLETE' });\n  });\n});\n\ndescribe('spreads by day', () => {\n  it('adds rolls to the spread of the same day only', () => {\n    const a = withRoll(undefined, '2026-12-13', 5);\n    const b = withRoll(a, '2026-12-13', 9);\n    const c = withRoll(b, '2026-12-12', 7);\n    expect(findSpread(c, '2026-12-13')?.rolls).toEqual([5, 9]);\n    expect(findSpread(c, '2026-12-12')?.rolls).toEqual([7]);\n    expect(findSpread(c, '2026-12-11')).toBeUndefined();\n  });\n});\n\ndescribe('normalizeSpreads', () => {\n  it('keeps valid entries and drops broken ones one by one', () => {\n    const raw = [\n      { date: '2026-12-13', rolls: [1, 2, 3] },\n      { date: '2026-02-30', rolls: [1] },\n      { date: '2026-12-12', rolls: [1, 1] },\n      { date: '2026-12-11', rolls: [79] },\n      { date: '2026-12-10', rolls: [1, 2, 3, 4, 5] },\n      { date: '2026-12-09', rolls: [] },\n      { date: '2026-12-13', rolls: [9] },\n      'x',\n      null,\n    ];\n    expect(normalizeSpreads(raw)).toEqual([{ date: '2026-12-13', rolls: [1, 2, 3] }]);\n  });\n  it('returns an empty list for non-arrays', () => {\n    expect(normalizeSpreads(undefined)).toEqual([]);\n    expect(normalizeSpreads({})).toEqual([]);\n  });\n});\n"
+    },
+    {
+      "file": "src/domain/horoscope.test.ts",
+      "description": "WP-004: каркас домена и контрактов; контент, UI и остальные тесты пишет Developer",
+      "op": "create",
+      "content": "import { describe, expect, it } from 'vitest';\nimport { addDays } from './dates';\nimport { fnv1a, pickText } from './horoscope';\n\nconst pool = Array.from({ length: 7 }, (_, i) => `text-${i}`);\n\ndescribe('pickText', () => {\n  it('is deterministic for the same sign and day', () => {\n    expect(pickText(pool, 'Телец', '2026-12-13')).toBe(pickText(pool, 'Телец', '2026-12-13'));\n  });\n  it('changes on consecutive days and cycles with the pool length', () => {\n    const day = '2026-12-13';\n    expect(pickText(pool, 'Овен', day)).not.toBe(pickText(pool, 'Овен', addDays(day, 1)));\n    expect(pickText(pool, 'Овен', day)).toBe(pickText(pool, 'Овен', addDays(day, 7)));\n  });\n  it('works for days before 1970', () => {\n    expect(pool).toContain(pickText(pool, 'Рак', '1960-03-01'));\n  });\n  it('rejects an empty pool', () => {\n    expect(() => pickText([], 'Рак', '2026-12-13')).toThrow();\n  });\n  it('fnv1a is a stable 32-bit hash', () => {\n    expect(fnv1a('')).toBe(0x811c9dc5);\n    expect(fnv1a('a')).toBe(0xe40c292c);\n  });\n});\n"
+    },
+    {
+      "file": "src/state/tarotStore.test.ts",
+      "description": "WP-004: каркас домена и контрактов; контент, UI и остальные тесты пишет Developer",
+      "op": "create",
+      "content": "import { describe, expect, it } from 'vitest';\nimport { FixedClock } from './clock';\nimport { LocalStorageStorage, STORAGE_KEY, type KeyValueStore } from './localStorageStorage';\nimport { SequenceRandom } from './random';\nimport { createStore } from './store';\n\nclass FakeKv implements KeyValueStore {\n  data = new Map<string, string>();\n  getItem(key: string) {\n    return this.data.get(key) ?? null;\n  }\n  setItem(key: string, value: string) {\n    this.data.set(key, value);\n  }\n}\n\nconst TODAY = '2026-12-13';\nconst rolls = (...values: number[]) => new SequenceRandom(values.flatMap((v) => [Math.floor(v / 10), v % 10]));\n\nconst boot = (kv: KeyValueStore, values: number[] = [], today = TODAY) =>\n  createStore({ clock: new FixedClock(today), storage: new LocalStorageStorage(kv), random: rolls(...values) });\n\ndescribe('store.rollTarot (E1-FR6)', () => {\n  it('draws up to four cards today and then refuses', () => {\n    const store = boot(new FakeKv(), [5, 17, 78, 40, 2]);\n    for (const expected of [5, 17, 78, 40]) {\n      const result = store.rollTarot(TODAY);\n      expect(result).toEqual({ ok: true, value: expected });\n    }\n    expect(store.rollTarot(TODAY)).toEqual({ ok: false, error: 'TAROT_SPREAD_COMPLETE' });\n    expect(store.getView().state.spreads).toEqual([{ date: TODAY, rolls: [5, 17, 78, 40] }]);\n  });\n  it('refuses future and past days without changing state', () => {\n    const store = boot(new FakeKv(), [5]);\n    expect(store.rollTarot('2026-12-14')).toEqual({ ok: false, error: 'TAROT_FUTURE_DAY' });\n    expect(store.rollTarot('2026-12-12')).toEqual({ ok: false, error: 'TAROT_PAST_DAY' });\n    expect(store.getView().state.spreads).toBeUndefined();\n  });\n  it('rerolls duplicates inside one spread', () => {\n    const store = boot(new FakeKv(), [5, 5, 6]);\n    store.rollTarot(TODAY);\n    expect(store.rollTarot(TODAY)).toEqual({ ok: true, value: 6 });\n  });\n});\n\ndescribe('spreads survive a reload (ADR-002 amendment 1)', () => {\n  it('restores the spread and refuses a new start on the same day', () => {\n    const kv = new FakeKv();\n    const first = boot(kv, [5, 17, 78]);\n    first.saveProfile('1990-05-15', []);\n    for (let i = 0; i < 3; i += 1) first.rollTarot(TODAY);\n    const second = boot(kv, [40]);\n    expect(second.getView().state.spreads).toEqual([{ date: TODAY, rolls: [5, 17, 78] }]);\n    expect(second.getView().state.profile?.birthDate).toBe('1990-05-15');\n    expect(second.rollTarot(TODAY)).toEqual({ ok: true, value: 40 });\n    expect(boot(kv).rollTarot(TODAY)).toEqual({ ok: false, error: 'TAROT_SPREAD_COMPLETE' });\n  });\n  it('a past spread is kept for viewing and cannot be extended after midnight', () => {\n    const kv = new FakeKv();\n    const first = boot(kv, [5]);\n    first.rollTarot(TODAY);\n    const next = boot(kv, [6], '2026-12-14');\n    expect(next.getView().state.spreads).toEqual([{ date: TODAY, rolls: [5] }]);\n    expect(next.rollTarot(TODAY)).toEqual({ ok: false, error: 'TAROT_PAST_DAY' });\n  });\n  it('drops a broken spread but keeps profile, habits and marks', () => {\n    const kv = new FakeKv();\n    kv.data.set(\n      STORAGE_KEY,\n      JSON.stringify({\n        version: 1,\n        state: {\n          profile: { birthDate: '1990-05-15', interests: [] },\n          habits: [{ id: 'h1', title: 'Бег', schedule: 'daily', createdOn: '2026-12-10' }],\n          marks: [],\n          spreads: [{ date: TODAY, rolls: [1, 1] }, { date: '2026-12-12', rolls: [7] }],\n        },\n      }),\n    );\n    const state = boot(kv).getView().state;\n    expect(state.habits).toHaveLength(1);\n    expect(state.profile?.birthDate).toBe('1990-05-15');\n    expect(state.spreads).toEqual([{ date: '2026-12-12', rolls: [7] }]);\n  });\n  it('loads old data without spreads unchanged', () => {\n    const kv = new FakeKv();\n    kv.data.set(STORAGE_KEY, JSON.stringify({ version: 1, state: { habits: [], marks: [] } }));\n    expect(boot(kv).getView().state).toEqual({ habits: [], marks: [] });\n  });\n});\n"
+    },
+    {
+      "file": "src/domain/dates.ts",
+      "description": "WP-004: точечная правка существующего модуля",
+      "op": "edit",
+      "match": "export function weekday(date: LocalDate): number {",
+      "replace": "export function epochDay(date: LocalDate): number {\n  return toDayNumber(parseDate(date));\n}\n\nexport function weekday(date: LocalDate): number {"
+    },
+    {
+      "file": "src/domain/profile.ts",
+      "description": "WP-004: точечная правка существующего модуля",
+      "op": "edit",
+      "match": "interface ZodiacRange {",
+      "replace": "export interface ZodiacRange {"
+    },
+    {
+      "file": "src/domain/profile.ts",
+      "description": "WP-004: точечная правка существующего модуля",
+      "op": "edit",
+      "match": "const ZODIAC_TABLE: readonly ZodiacRange[] = [",
+      "replace": "export const ZODIAC_TABLE: readonly ZodiacRange[] = ["
+    },
+    {
+      "file": "src/domain/errors.ts",
+      "description": "WP-004: точечная правка существующего модуля",
+      "op": "edit",
+      "match": "  | 'NOT_SCHEDULED';",
+      "replace": "  | 'NOT_SCHEDULED'\n  | 'TAROT_FUTURE_DAY'\n  | 'TAROT_PAST_DAY'\n  | 'TAROT_SPREAD_COMPLETE';"
+    },
+    {
+      "file": "src/ui/messages.ts",
+      "description": "WP-004: точечная правка существующего модуля",
+      "op": "edit",
+      "match": "  NOT_SCHEDULED: 'На этот день привычка не запланирована.',",
+      "replace": "  NOT_SCHEDULED: 'На этот день привычка не запланирована.',\n  TAROT_FUTURE_DAY: 'Расклад на будущий день недоступен.',\n  TAROT_PAST_DAY: 'Бросать кубик можно только в сегодняшний день.',\n  TAROT_SPREAD_COMPLETE: 'Расклад уже полный: уточняющая карта только одна.',"
+    },
+    {
+      "file": "src/state/storage.ts",
+      "description": "WP-004: точечная правка существующего модуля",
+      "op": "edit",
+      "match": "import type { Habit, Mark } from '../domain/habits';",
+      "replace": "import type { Habit, Mark } from '../domain/habits';\nimport type { Spread } from '../domain/tarot';"
+    },
+    {
+      "file": "src/state/storage.ts",
+      "description": "WP-004: точечная правка существующего модуля",
+      "op": "edit",
+      "match": "  marks: Mark[];\n}",
+      "replace": "  marks: Mark[];\n  spreads?: Spread[];\n}"
+    },
+    {
+      "file": "src/state/localStorageStorage.ts",
+      "description": "WP-004: точечная правка существующего модуля",
+      "op": "edit",
+      "match": "import { emptyState, type AppState, type StoragePort } from './storage';",
+      "replace": "import { normalizeSpreads } from '../domain/tarot';\nimport { emptyState, type AppState, type StoragePort } from './storage';"
+    },
+    {
+      "file": "src/state/localStorageStorage.ts",
+      "description": "WP-004: точечная правка существующего модуля",
+      "op": "edit",
+      "match": "      return parsed.state;",
+      "replace": "      const { spreads: rawSpreads, ...rest } = parsed.state;\n      const spreads = normalizeSpreads(rawSpreads);\n      return spreads.length ? { ...rest, spreads } : rest;"
+    },
+    {
+      "file": "src/state/store.ts",
+      "description": "WP-004: точечная правка существующего модуля",
+      "op": "edit",
+      "match": "import type { Clock } from './clock';",
+      "replace": "import { canRoll, drawRoll, findSpread, withRoll } from '../domain/tarot';\nimport type { Random } from '../domain/random';\nimport type { Clock } from './clock';\nimport { SystemRandom } from './random';"
+    },
+    {
+      "file": "src/state/store.ts",
+      "description": "WP-004: точечная правка существующего модуля",
+      "op": "edit",
+      "match": "  clock: Clock;\n  storage: StoragePort;\n}",
+      "replace": "  clock: Clock;\n  storage: StoragePort;\n  random?: Random;\n}"
+    },
+    {
+      "file": "src/state/store.ts",
+      "description": "WP-004: точечная правка существующего модуля",
+      "op": "edit",
+      "match": "  selectMonth(year: number, month: number): void;\n}",
+      "replace": "  selectMonth(year: number, month: number): void;\n  rollTarot(day: LocalDate): Result<number>;\n}"
+    },
+    {
+      "file": "src/state/store.ts",
+      "description": "WP-004: точечная правка существующего модуля",
+      "op": "edit",
+      "match": "export function createStore({ clock, storage }: StoreDeps): Store {",
+      "replace": "export function createStore({ clock, storage, random = new SystemRandom() }: StoreDeps): Store {"
+    },
+    {
+      "file": "src/state/store.ts",
+      "description": "WP-004: точечная правка существующего модуля",
+      "op": "edit",
+      "match": "    selectDay(day) {\n      if (!isValidDate(day)) return;",
+      "replace": "    rollTarot(day) {\n      if (!isValidDate(day)) return fail('NONEXISTENT_DATE');\n      const current = findSpread(state.spreads, day);\n      const check = canRoll(current, day, clock.today());\n      if (!check.ok) return check;\n      const roll = drawRoll(random, current?.rolls ?? []);\n      commit({ ...state, spreads: withRoll(state.spreads, day, roll) });\n      return ok(roll);\n    },\n\n    selectDay(day) {\n      if (!isValidDate(day)) return;"
+    }
+  ],
+  "acceptanceChecks": [
+    {
+      "type": "contains",
+      "file": "src/domain/tarot.ts",
+      "contains": "export function drawRoll"
+    },
+    {
+      "type": "contains",
+      "file": "src/domain/tarot.ts",
+      "contains": "export function normalizeSpreads"
+    },
+    {
+      "type": "contains",
+      "file": "src/domain/horoscope.ts",
+      "contains": "export function pickText"
+    },
+    {
+      "type": "contains",
+      "file": "src/domain/entertainment.ts",
+      "contains": "Развлекательный контент"
+    },
+    {
+      "type": "contains",
+      "file": "src/state/store.ts",
+      "contains": "rollTarot"
+    },
+    {
+      "type": "contains",
+      "file": "src/state/storage.ts",
+      "contains": "spreads?: Spread[]"
+    }
+  ],
+  "features": [
+    {
+      "id": "FEAT-ENT-CORE",
+      "title": "Основа: epochDay, Random, метка, коды ошибок",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-HOROSCOPE",
+      "title": "Гороскоп и установка по знаку и дню",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-TAROT-DECK",
+      "title": "Колода 78 карт с толкованиями",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-TAROT-PERSIST",
+      "title": "Сохранение раскладов (ADR-002 поправка 1)",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-TAROT-ROLL",
+      "title": "Бросок кубика и расклад на сегодня",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-TAROT-DAYS",
+      "title": "Расклады по дням: будущие и прошлые дни",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-ENT-ACCEPTANCE",
+      "title": "Приёмочные сценарии по всем AC",
+      "readyForDev": true
+    }
+  ],
+  "design": {
+    "title": "Развлечения выбранного дня: гороскоп, установка, расклад Таро с сохранением",
+    "decision": "ADR-001 и ADR-002 (поправка 1: AppState.spreads в том же ключе, версия формата 1)",
+    "machineRequirements": [
+      "src/domain/random.ts",
+      "src/state/random.ts",
+      "src/domain/entertainment.ts",
+      "src/domain/tarot.ts",
+      "src/domain/horoscope.ts",
+      "src/domain/tarot.test.ts",
+      "src/domain/horoscope.test.ts",
+      "src/state/tarotStore.test.ts"
+    ],
+    "contextInScope": [
+      "E1-FR5",
+      "E1-FR6",
+      "E1-BR2"
+    ],
+    "outOfScope": [
+      "«Стереть все данные» и остаток CR-007",
+      "новости и адаптация",
+      "внешний API гороскопа",
+      "миграции формата"
+    ],
+    "changeIntent": "Домен и контракты (random, tarot, horoscope, entertainment), правки dates/profile/errors/messages/storage/localStorageStorage/store; контент, плитки UI, main.ts и приёмочные тесты пишет Developer"
+  },
+  "requiredMachineFiles": [
+    "src/domain/random.ts",
+    "src/state/random.ts",
+    "src/domain/entertainment.ts",
+    "src/domain/tarot.ts",
+    "src/domain/horoscope.ts",
+    "src/domain/tarot.test.ts",
+    "src/domain/horoscope.test.ts",
+    "src/state/tarotStore.test.ts"
+  ],
+  "verificationPolicy": {
+    "requireTests": true,
+    "requireBuild": false,
+    "requireLint": false
+  }
+}

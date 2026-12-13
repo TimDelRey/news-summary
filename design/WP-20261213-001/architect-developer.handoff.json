@@ -1,0 +1,48 @@
+{
+  "contract": "architect.developer.handoff",
+  "version": "0.1.0",
+  "workPackageId": "WP-20261213-001",
+  "designPackagePath": "WP-20261213-001/",
+  "contextSlicePath": "WP-20261213-001/context-slice.md",
+  "decisionIds": [
+    "ADR-001",
+    "ADR-002"
+  ],
+  "features": [
+    {
+      "id": "FEAT-DATES-CORE",
+      "title": "Основа: даты, Clock, StoragePort",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-PROFILE",
+      "title": "Профиль: дата рождения, возраст, знак, интересы",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-PERSIST",
+      "title": "Сохранение между перезагрузками: LocalStorageStorage (ADR-002)",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-HABIT-CREATE",
+      "title": "Создание привычек",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-DAY-MARKS",
+      "title": "Выбор дня и отметки",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-HISTORY",
+      "title": "Календарь месяца и серия",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-ACCEPTANCE",
+      "title": "Приёмочные сценарии по всем AC",
+      "readyForDev": true
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+id: BL-20261213
+date: "20261213"
+wp_ids:
+  - WP-20261213-004
+triggered_by: WP-20261213-004
+items:
+  - id: E1-BR2
+    version: 1
+    content_hash: 492af6fbe5db08c305ee86eaa6c5ef2fc1e9b4a01d3d4dcae1d0478291100ca8
+  - id: E1-FR5
+    version: 2
+    content_hash: a9f0021b4386408b22991802c7aaf23b5694c3ffc6f7912576bc898444db020c
+  - id: E1-FR6
+    version: 3
+    content_hash: 11d4196bbbfdd837d3001070799c1c74f2491f14a5f299dadf07a385f16109ce
+accepted_by: Тимур Ким
+verify_evidence_ref: .ba/cache/verify-WP-20261213-004.json

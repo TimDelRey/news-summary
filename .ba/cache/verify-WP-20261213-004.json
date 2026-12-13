@@ -1,0 +1,26 @@
+{
+  "wpId": "WP-20261213-004",
+  "commit": "a1d84acef5c3ebcf413443b014c57279f41027fb",
+  "testRunHashes": [
+    "2c20207c1b326c556386dd7dd7ca033b9940eb645a21690c4d7854a26fb0ba7a"
+  ],
+  "suites": [
+    "src/acceptance/acceptance.test.ts",
+    "src/acceptance/entertainment.test.ts",
+    "src/acceptance/reload.test.ts",
+    "src/content/content.test.ts",
+    "src/domain/dates.test.ts",
+    "src/domain/entertainmentState.test.ts",
+    "src/domain/habits.test.ts",
+    "src/domain/history.test.ts",
+    "src/domain/horoscope.test.ts",
+    "src/domain/profile.test.ts",
+    "src/domain/tarot.test.ts",
+    "src/state/localStorageStorage.test.ts",
+    "src/state/store.test.ts",
+    "src/state/tarotStore.test.ts"
+  ],
+  "producedAt": "2026-12-13T14:18:25Z",
+  "producedBy": "BA session: vitest run (188 passed, 14 files) and tsc --noEmit executed on a git archive of a1d84ac; Developer evidence: design/WP-20261213-004/dev/acceptance.md, traceability.md",
+  "toolVersion": "vitest@3 / flagridge-ba 0.1.0-alpha.51"
+}

@@ -1,0 +1,48 @@
+{
+  "contract": "architect.developer.handoff",
+  "version": "0.1.0",
+  "workPackageId": "WP-20261213-004",
+  "designPackagePath": "WP-20261213-004/",
+  "contextSlicePath": "WP-20261213-004/context-slice.md",
+  "decisionIds": [
+    "ADR-001",
+    "ADR-002"
+  ],
+  "features": [
+    {
+      "id": "FEAT-ENT-CORE",
+      "title": "Основа: epochDay, Random, метка, коды ошибок",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-HOROSCOPE",
+      "title": "Гороскоп и установка по знаку и дню",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-TAROT-DECK",
+      "title": "Колода 78 карт с толкованиями",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-TAROT-PERSIST",
+      "title": "Сохранение раскладов (ADR-002 поправка 1)",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-TAROT-ROLL",
+      "title": "Бросок кубика и расклад на сегодня",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-TAROT-DAYS",
+      "title": "Расклады по дням: будущие и прошлые дни",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-ENT-ACCEPTANCE",
+      "title": "Приёмочные сценарии по всем AC",
+      "readyForDev": true
+    }
+  ]
+}

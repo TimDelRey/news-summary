@@ -1,0 +1,166 @@
+{
+  "decisionIds": [
+    "ADR-001",
+    "ADR-002"
+  ],
+  "requirementIds": [
+    "E1-FR1",
+    "E1-FR2",
+    "E1-FR3",
+    "E1-FR4",
+    "E1-BR1"
+  ],
+  "requiredMachineFiles": [
+    "package.json",
+    "tsconfig.json",
+    "src/domain/types.ts",
+    "src/domain/interests.ts",
+    "src/state/clock.ts",
+    "src/state/storage.ts",
+    "src/state/localStorageStorage.ts",
+    "test/localStorageStorage.test.ts"
+  ],
+  "features": [
+    {
+      "id": "FEAT-DATES-CORE",
+      "title": "Основа: даты, Clock, StoragePort",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-PROFILE",
+      "title": "Профиль: дата рождения, возраст, знак, интересы",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-PERSIST",
+      "title": "Сохранение между перезагрузками: LocalStorageStorage (ADR-002)",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-HABIT-CREATE",
+      "title": "Создание привычек",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-DAY-MARKS",
+      "title": "Выбор дня и отметки",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-HISTORY",
+      "title": "Календарь месяца и серия",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-ACCEPTANCE",
+      "title": "Приёмочные сценарии по всем AC",
+      "readyForDev": true
+    }
+  ],
+  "changes": [
+    {
+      "file": "package.json",
+      "op": "create",
+      "description": "Каркас по ADR-001 и contracts.md; доменная логика и UI реализуются Developer по plan.md",
+      "content": "{\n  \"name\": \"personal-calendar\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"tsc --noEmit && vite build\",\n    \"test\": \"vitest run\"\n  },\n  \"devDependencies\": {\n    \"typescript\": \"^5.6.0\",\n    \"vite\": \"^6.0.0\",\n    \"vitest\": \"^2.1.0\"\n  }\n}\n"
+    },
+    {
+      "file": "tsconfig.json",
+      "op": "create",
+      "description": "Каркас по ADR-001 и contracts.md; доменная логика и UI реализуются Developer по plan.md",
+      "content": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"Bundler\",\n    \"strict\": true,\n    \"lib\": [\"ES2022\", \"DOM\"],\n    \"noEmit\": true\n  },\n  \"include\": [\"src\", \"test\"]\n}\n"
+    },
+    {
+      "file": "src/domain/types.ts",
+      "op": "create",
+      "description": "Каркас по ADR-001 и contracts.md; доменная логика и UI реализуются Developer по plan.md",
+      "content": "export type LocalDate = string;\n\nexport type Schedule = \"daily\" | readonly (1 | 2 | 3 | 4 | 5 | 6 | 7)[];\n\nexport interface Habit {\n  id: string;\n  title: string;\n  schedule: Schedule;\n  createdOn: LocalDate;\n}\n\nexport interface Mark {\n  habitId: string;\n  date: LocalDate;\n}\n\nexport interface Profile {\n  birthDate: LocalDate;\n  interests: string[];\n}\n\nexport interface AppState {\n  profile?: Profile;\n  habits: Habit[];\n  marks: Mark[];\n}\n\nexport type ErrorCode =\n  | \"FUTURE_DATE\"\n  | \"NONEXISTENT_DATE\"\n  | \"EMPTY_TITLE\"\n  | \"FUTURE_DAY\"\n  | \"NOT_SCHEDULED\";\n"
+    },
+    {
+      "file": "src/domain/interests.ts",
+      "op": "create",
+      "description": "Каркас по ADR-001 и contracts.md; доменная логика и UI реализуются Developer по plan.md",
+      "content": "export const INTEREST_TOPICS: readonly string[] = [\n  \"политика\",\n  \"экономика\",\n  \"технологии\",\n  \"наука\",\n  \"спорт\",\n  \"культура\",\n  \"здоровье\",\n  \"происшествия\",\n];\n"
+    },
+    {
+      "file": "src/state/clock.ts",
+      "op": "create",
+      "description": "Каркас по ADR-001 и contracts.md; доменная логика и UI реализуются Developer по plan.md",
+      "content": "import type { LocalDate } from \"../domain/types\";\n\nexport interface Clock {\n  today(): LocalDate;\n}\n"
+    },
+    {
+      "file": "src/state/storage.ts",
+      "op": "create",
+      "description": "Каркас по ADR-001 и contracts.md; доменная логика и UI реализуются Developer по plan.md",
+      "content": "import type { AppState } from \"../domain/types\";\n\nexport interface StoragePort {\n  load(): AppState;\n  save(state: AppState): void;\n}\n\nexport class InMemoryStorage implements StoragePort {\n  private state: AppState = { habits: [], marks: [] };\n\n  load(): AppState {\n    return this.state;\n  }\n\n  save(state: AppState): void {\n    this.state = state;\n  }\n}\n"
+    },
+    {
+      "file": "src/state/localStorageStorage.ts",
+      "op": "create",
+      "description": "ADR-002: LocalStorageStorage / его тест; подключение к store и UI делает Developer",
+      "content": "import type { AppState } from \"../domain/types\";\nimport type { StoragePort } from \"./storage\";\n\nexport interface KeyValueStore {\n  getItem(key: string): string | null;\n  setItem(key: string, value: string): void;\n}\n\nexport const STORAGE_KEY = \"personal-calendar:state\";\nconst SCHEMA_VERSION = 1;\n\nconst emptyState = (): AppState => ({ habits: [], marks: [] });\n\nconst isState = (value: unknown): value is AppState => {\n  const state = value as AppState | null;\n  return (\n    typeof state === \"object\" &&\n    state !== null &&\n    Array.isArray(state.habits) &&\n    Array.isArray(state.marks)\n  );\n};\n\nexport class LocalStorageStorage implements StoragePort {\n  constructor(private readonly store: KeyValueStore = globalThis.localStorage) {}\n\n  load(): AppState {\n    try {\n      const raw = this.store.getItem(STORAGE_KEY);\n      if (raw === null) return emptyState();\n      const parsed = JSON.parse(raw);\n      if (parsed?.version !== SCHEMA_VERSION || !isState(parsed.state)) {\n        return emptyState();\n      }\n      return parsed.state;\n    } catch {\n      return emptyState();\n    }\n  }\n\n  save(state: AppState): void {\n    try {\n      this.store.setItem(\n        STORAGE_KEY,\n        JSON.stringify({ version: SCHEMA_VERSION, state }),\n      );\n    } catch {\n      return;\n    }\n  }\n}\n"
+    },
+    {
+      "file": "test/localStorageStorage.test.ts",
+      "op": "create",
+      "description": "ADR-002: LocalStorageStorage / его тест; подключение к store и UI делает Developer",
+      "content": "import { describe, expect, it } from \"vitest\";\nimport type { AppState } from \"../src/domain/types\";\nimport {\n  LocalStorageStorage,\n  STORAGE_KEY,\n  type KeyValueStore,\n} from \"../src/state/localStorageStorage\";\n\nclass FakeStore implements KeyValueStore {\n  readonly items = new Map<string, string>();\n  getItem(key: string): string | null {\n    return this.items.get(key) ?? null;\n  }\n  setItem(key: string, value: string): void {\n    this.items.set(key, value);\n  }\n}\n\nconst sample: AppState = {\n  profile: { birthDate: \"1990-05-17\", interests: [\"наука\"] },\n  habits: [{ id: \"h1\", title: \"Бег\", schedule: \"daily\", createdOn: \"2026-12-01\" }],\n  marks: [{ habitId: \"h1\", date: \"2026-12-02\" }],\n};\n\ndescribe(\"LocalStorageStorage\", () => {\n  it(\"returns empty state when nothing is stored\", () => {\n    expect(new LocalStorageStorage(new FakeStore()).load()).toEqual({\n      habits: [],\n      marks: [],\n    });\n  });\n\n  it(\"restores saved state in a new instance (reload)\", () => {\n    const store = new FakeStore();\n    new LocalStorageStorage(store).save(sample);\n    expect(new LocalStorageStorage(store).load()).toEqual(sample);\n  });\n\n  it(\"returns empty state for corrupt json\", () => {\n    const store = new FakeStore();\n    store.items.set(STORAGE_KEY, \"{not json\");\n    expect(new LocalStorageStorage(store).load()).toEqual({ habits: [], marks: [] });\n  });\n\n  it(\"returns empty state for unknown version or wrong shape\", () => {\n    const store = new FakeStore();\n    store.items.set(STORAGE_KEY, JSON.stringify({ version: 2, state: sample }));\n    expect(new LocalStorageStorage(store).load()).toEqual({ habits: [], marks: [] });\n    store.items.set(STORAGE_KEY, JSON.stringify({ version: 1, state: { habits: 1 } }));\n    expect(new LocalStorageStorage(store).load()).toEqual({ habits: [], marks: [] });\n  });\n\n  it(\"does not throw when writing fails\", () => {\n    const failing: KeyValueStore = {\n      getItem: () => null,\n      setItem: () => {\n        throw new Error(\"quota\");\n      },\n    };\n    expect(() => new LocalStorageStorage(failing).save(sample)).not.toThrow();\n  });\n});\n"
+    }
+  ],
+  "acceptanceChecks": [
+    {
+      "file": "src/state/clock.ts",
+      "contains": "today(): LocalDate"
+    },
+    {
+      "file": "src/state/storage.ts",
+      "contains": "interface StoragePort"
+    },
+    {
+      "file": "src/domain/types.ts",
+      "contains": "NONEXISTENT_DATE"
+    },
+    {
+      "file": "src/domain/interests.ts",
+      "contains": "INTEREST_TOPICS"
+    },
+    {
+      "file": "src/state/localStorageStorage.ts",
+      "contains": "personal-calendar:state"
+    },
+    {
+      "file": "test/localStorageStorage.test.ts",
+      "contains": "restores saved state"
+    }
+  ],
+  "verificationPolicy": {
+    "requireTests": true
+  },
+  "design": {
+    "title": "Профиль + привычки и календарь, клиентский SPA без сервера",
+    "decision": "ADR-001: TypeScript + Vite + Vitest, клиентский SPA; ADR-002: LocalStorageStorage по умолчанию",
+    "machineRequirements": [
+      "package.json",
+      "tsconfig.json",
+      "src/domain/types.ts",
+      "src/domain/interests.ts",
+      "src/state/clock.ts",
+      "src/state/storage.ts",
+      "src/state/localStorageStorage.ts",
+      "test/localStorageStorage.test.ts"
+    ],
+    "contextInScope": [
+      "E1-FR1",
+      "E1-FR2",
+      "E1-FR3",
+      "E1-FR4",
+      "E1-BR1"
+    ],
+    "outOfScope": [
+      "«Стереть все данные», вкусы, адаптация, миграции схемы (остаток CR-007)",
+      "снятие, редактирование и удаление привычек",
+      "развлечения и новости"
+    ],
+    "changeIntent": "Каркас TypeScript+Vite+Vitest, контракты Clock/StoragePort/типы и LocalStorageStorage с тестом; логика AC и UI реализуются Developer"
+  }
+}

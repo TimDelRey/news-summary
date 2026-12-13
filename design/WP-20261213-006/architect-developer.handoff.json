@@ -1,0 +1,53 @@
+{
+  "contract": "architect.developer.handoff",
+  "version": "0.1.0",
+  "workPackageId": "WP-20261213-006",
+  "designPackagePath": "WP-20261213-006/",
+  "contextSlicePath": "WP-20261213-006/context-slice.md",
+  "decisionIds": [
+    "ADR-001",
+    "ADR-002"
+  ],
+  "features": [
+    {
+      "id": "FEAT-NEWS-CORE",
+      "title": "Основа: домен новостей, NewsSource, likeNews, resetAdaptation",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-NEWS-SET",
+      "title": "Набор 10–15 реальных новостей",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-ADAPT-PERSIST",
+      "title": "Сохранение отметок «интересно» и сброса (CR-011, ADR-002 поправка 2)",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-NEWS-TILE",
+      "title": "Плитка и карточки «текст + картинка»",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-NEWS-PERSONALIZE",
+      "title": "Сортировка, «почему», пересчёт, «только мои темы»",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-NEWS-ADAPT",
+      "title": "Отметка «интересно» и сброс адаптации",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-NEWS-README",
+      "title": "README: сигналы, веса, правило, ограничения",
+      "readyForDev": true
+    },
+    {
+      "id": "FEAT-NEWS-ACCEPTANCE",
+      "title": "Приёмочные сценарии по всем AC (17 критериев)",
+      "readyForDev": true
+    }
+  ]
+}
