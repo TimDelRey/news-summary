@@ -2,15 +2,16 @@ import { isDone } from '../domain/habits';
 import { currentStreak, habitsForDay } from '../domain/history';
 import type { Store } from '../state/store';
 import { h, mount } from './dom';
+import { DayMessage } from './dayMessage';
 import { MESSAGES } from './messages';
 
 export function renderDayList(container: HTMLElement, store: Store): void {
-  let message = '';
+  const message = new DayMessage();
 
   const render = () => {
     const { state, today, selectedDay } = store.getView();
     const habits = habitsForDay(state.habits, selectedDay);
-    const error = h('p', { className: 'error', role: 'alert' }, message);
+    const error = h('p', { className: 'error', role: 'alert' }, message.get(selectedDay));
 
     const items = habits.map((habit) => {
       const done = isDone(state.marks, habit.id, selectedDay);
@@ -18,10 +19,10 @@ export function renderDayList(container: HTMLElement, store: Store): void {
       button.addEventListener('click', () => {
         const result = store.markDone(habit.id, selectedDay);
         if (!result.ok) {
-          message = MESSAGES[result.error];
-          error.textContent = message;
+          message.set(MESSAGES[result.error], selectedDay);
+          error.textContent = MESSAGES[result.error];
         } else {
-          message = '';
+          message.clear();
         }
       });
       return h(

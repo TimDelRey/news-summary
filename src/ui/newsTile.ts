@@ -1,4 +1,4 @@
-import { newsTileState, primaryTopic, type NewsItem, type RankedNews } from '../domain/news';
+import { newsTileState, type NewsItem, type RankedNews } from '../domain/news';
 import type { NewsSource } from '../state/newsSource';
 import type { Store } from '../state/store';
 import { h, mount } from './dom';
@@ -7,8 +7,7 @@ function placeholder(topic: string): HTMLElement {
   return h('div', { className: 'news-placeholder', 'data-test': 'news-placeholder', 'data-topic': topic }, topic);
 }
 
-function imageNode(item: NewsItem): HTMLElement {
-  const topic = primaryTopic(item);
+function imageNode(item: NewsItem, topic: string): HTMLElement {
   if (!item.imageUrl) return placeholder(topic);
   const img = h('img', { src: item.imageUrl, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', 'data-test': 'news-image' });
   const wrap = h('div', { className: 'news-image' }, img);
@@ -25,7 +24,7 @@ export function renderNewsTile(container: HTMLElement, store: Store, source: New
   let onlyMine = false;
   let resetMessage = '';
 
-  const card = ({ item, reasons }: RankedNews, liked: boolean): HTMLElement => {
+  const card = ({ item, topic, reasons }: RankedNews, liked: boolean): HTMLElement => {
     const button = h('button', { type: 'button', 'data-test': 'news-like', disabled: liked }, liked ? 'Отмечено' : 'Интересно');
     button.addEventListener('click', () => {
       resetMessage = '';
@@ -34,7 +33,7 @@ export function renderNewsTile(container: HTMLElement, store: Store, source: New
     return h(
       'li',
       { className: 'news-card', 'data-test': 'news-card', 'data-id': item.id },
-      imageNode(item),
+      imageNode(item, topic),
       h(
         'div',
         { className: 'news-body' },
@@ -43,7 +42,7 @@ export function renderNewsTile(container: HTMLElement, store: Store, source: New
           'div',
           { className: 'streak' },
           `${item.source}, ${item.publishedAt}, тема: `,
-          h('span', { 'data-test': 'news-topic' }, primaryTopic(item)),
+          h('span', { 'data-test': 'news-topic' }, topic),
         ),
         h('ul', { className: 'why', 'data-test': 'news-why' }, ...reasons.map((r) => h('li', {}, r))),
         button,

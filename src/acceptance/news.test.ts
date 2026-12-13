@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NEWS_ITEMS } from '../content/news';
-import { newsTileState, primaryTopic, type NewsTileState } from '../domain/news';
+import { newsTileState, primaryTopic, rankNews, type NewsTileState } from '../domain/news';
+import { INTEREST_TOPICS } from '../domain/profile';
 import { FixedClock } from '../state/clock';
 import { LocalStorageStorage, STORAGE_KEY, type KeyValueStore } from '../state/localStorageStorage';
 import { StaticNewsSource } from '../state/newsSource';
@@ -243,5 +244,54 @@ describe('"Как проверить" (T12)', () => {
     expect(ids(boot(kv))).toEqual(withInterests.map((e) => e.item.id));
     expect(initial).not.toEqual(ids(reloaded));
     expect(JSON.parse(kv.data.get(STORAGE_KEY)!).state.likedNews).toBeUndefined();
+  });
+});
+
+describe('card topic and "why" use one source of choice (QA, E1-BR4: interests only)', () => {
+  const mentioned = (reasons: readonly string[]): string[] =>
+    reasons.flatMap((r) => [
+      ...[...r.matchAll(/«([^»]+)»/g)].map((m) => m[1]!).filter((t) => t !== 'интересно'),
+      ...[...r.matchAll(/по теме: (.+?) \(/g)].map((m) => m[1]!),
+    ]);
+
+  const interestSets: string[][] = [[]];
+  for (let mask = 1; mask < 1 << INTEREST_TOPICS.length; mask += 1) {
+    interestSets.push(INTEREST_TOPICS.filter((_, i) => mask & (1 << i)));
+  }
+  const likeSets: string[][] = [
+    [],
+    [NEWS_ITEMS[0]!.id],
+    NEWS_ITEMS.filter((n) => n.tags.includes('экономика')).map((n) => n.id),
+    NEWS_ITEMS.filter((n) => n.tags.includes('наука')).map((n) => n.id),
+    NEWS_ITEMS.map((n) => n.id),
+  ];
+
+  it('the topic shown on a card is the only topic named in its "why", for every interest and like combination', () => {
+    for (const interests of interestSets) {
+      for (const likedIds of likeSets) {
+        for (const e of rankNews(NEWS_ITEMS, { interests, likedIds, onlyMine: false })) {
+          expect(e.item.tags, e.item.id).toContain(e.topic);
+          for (const tag of mentioned(e.reasons)) expect(tag, `${e.item.id} ${interests} ${likedIds.length}`).toBe(e.topic);
+        }
+      }
+    }
+  });
+  it('a multi-tag news shows the tag that drove its position, not just the first one', () => {
+    const nvidia = NEWS_ITEMS.find((n) => n.id.startsWith('cnews'))!;
+    expect(nvidia.tags[0]).toBe('технологии');
+    const [entry] = rankNews([nvidia], { interests: ['экономика'], likedIds: [], onlyMine: false });
+    expect(entry!.topic).toBe('экономика');
+    expect(entry!.reasons[0]).toContain('«экономика»');
+    expect(entry!.reasons.join(' ')).not.toContain('технологии');
+  });
+  it('without interests and marks the topic is the first tag', () => {
+    for (const e of rankNews(NEWS_ITEMS, { interests: [], likedIds: [], onlyMine: false })) {
+      expect(e.topic).toBe(primaryTopic(e.item));
+    }
+  });
+  it('the news tile renders the ranked topic, and uses it for the placeholder', () => {
+    expect(newsTileSource).toContain("{ 'data-test': 'news-topic' }, topic)");
+    expect(newsTileSource).toContain('imageNode(item, topic)');
+    expect(newsTileSource).not.toContain('primaryTopic');
   });
 });

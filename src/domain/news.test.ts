@@ -39,7 +39,7 @@ describe('rankNews (E1-FR8)', () => {
   it('AC-2: a reason names the matched topic or says it is not in interests', () => {
     const [first, , third] = rankNews(items, opts({ interests: ['наука'] }));
     expect(first?.reasons[0]).toContain('наука');
-    expect(third?.reasons[0]).toMatch(/не входят/);
+    expect(third?.reasons[0]).toMatch(/не входит/);
   });
   it('AC-3: changing interests recalculates order and reasons', () => {
     expect(ids(opts({ interests: ['спорт'] }))[0]).toBe('b');

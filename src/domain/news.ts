@@ -16,6 +16,7 @@ export interface NewsItem {
 
 export interface RankedNews {
   item: NewsItem;
+  topic: string;
   score: number;
   reasons: string[];
 }
@@ -45,21 +46,35 @@ export function topicLikes(items: readonly NewsItem[], likedIds: readonly string
   return likes;
 }
 
-function explain(item: NewsItem, interests: readonly string[], likes: Record<string, number>): string[] {
+function tagWeight(tag: string, interests: readonly string[], likes: Record<string, number>): number {
+  return (interests.includes(tag) ? INTEREST_BONUS : 0) + (likes[tag] ?? 0);
+}
+
+export function cardTopic(item: NewsItem, interests: readonly string[], likes: Record<string, number>): string {
+  let best = item.tags[0] ?? '';
+  let bestWeight = -1;
+  for (const tag of item.tags) {
+    const weight = tagWeight(tag, interests, likes);
+    if (weight > bestWeight) {
+      best = tag;
+      bestWeight = weight;
+    }
+  }
+  return best;
+}
+
+function explain(item: NewsItem, topic: string, interests: readonly string[], likes: Record<string, number>): string[] {
   const reasons: string[] = [];
   if (interests.length === 0) {
     reasons.push('Интересы не выбраны: порядок по умолчанию, новые выше.');
+  } else if (interests.includes(topic)) {
+    reasons.push(`Тема «${topic}» есть в ваших интересах.`);
   } else {
-    const matched = item.tags.filter((t) => interests.includes(t));
-    reasons.push(
-      matched.length
-        ? `Тема «${matched.join('», «')}» есть в ваших интересах.`
-        : 'Темы новости не входят в ваши интересы.',
-    );
+    const other = item.tags.some((t) => t !== topic && interests.includes(t));
+    reasons.push(`Тема «${topic}» не входит в ваши интересы.${other ? ' Другая тема новости есть в ваших интересах.' : ''}`);
   }
-  const liked = item.tags.filter((t) => (likes[t] ?? 0) > 0);
-  if (liked.length) {
-    reasons.push(`Повлияли отметки «интересно» по теме: ${liked.map((t) => `${t} (${likes[t]})`).join(', ')}.`);
+  if ((likes[topic] ?? 0) > 0) {
+    reasons.push(`Повлияли отметки «интересно» по теме: ${topic} (${likes[topic]}).`);
   }
   return reasons;
 }
@@ -68,14 +83,15 @@ export function rankNews(items: readonly NewsItem[], options: RankOptions): Rank
   const likes = topicLikes(items, options.likedIds);
   const entries = items
     .filter((item) => !options.onlyMine || item.tags.some((t) => options.interests.includes(t)))
-    .map((item) => ({
-      item,
-      score: item.tags.reduce(
-        (sum, tag) => sum + (options.interests.includes(tag) ? INTEREST_BONUS : 0) + (likes[tag] ?? 0),
-        0,
-      ),
-      reasons: explain(item, options.interests, likes),
-    }));
+    .map((item) => {
+      const topic = cardTopic(item, options.interests, likes);
+      return {
+        item,
+        topic,
+        score: item.tags.reduce((sum, tag) => sum + tagWeight(tag, options.interests, likes), 0),
+        reasons: explain(item, topic, options.interests, likes),
+      };
+    });
   return entries.sort(
     (a, b) =>
       b.score - a.score ||
